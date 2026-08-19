@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개인정보처리방침 · Privacy Policy</title>
+<style>
+:root{color-scheme:light dark}
+body{max-width:46rem;margin:0 auto;padding:2rem 1.25rem 5rem;
+  font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif}
+h1{font-size:1.6rem;margin:0 0 .25rem}
+h2{font-size:1.15rem;margin:2.25rem 0 .6rem;padding-top:1rem;border-top:1px solid rgba(128,128,128,.3)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem}
+.meta{opacity:.7;font-size:.9rem;margin-bottom:1rem}
+table{border-collapse:collapse;width:100%;margin:.8rem 0;font-size:.94rem}
+th,td{border:1px solid rgba(128,128,128,.35);padding:.5rem .6rem;text-align:left;vertical-align:top}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.9em}
+.note{background:rgba(128,128,128,.12);border-radius:.5rem;padding:.8rem 1rem;margin:1rem 0}
+hr{margin:3rem 0;border:none;border-top:2px solid rgba(128,128,128,.35)}
+</style>
+</head>
+<body>
+
+<!-- ⚠️ 배포 전 교체: 스펙마스터, Daniel, mlldaniel.hwang@gmail.com, 2026-08-19 -->
+
+<h1>개인정보처리방침</h1>
+<p class="meta">스펙마스터 · 시행일 2026-08-19</p>
+
+<p>Daniel(이하 "개발자")는 스펙마스터(이하 "앱")을 이용하는 분의 개인정보를 존중합니다.
+이 방침은 앱이 어떤 정보를 다루고 다루지 않는지를 설명합니다.</p>
+
+<div class="note">
+<b>요약.</b> 앱은 계정이 없고, 이름·이메일·전화번호를 수집하지 않습니다.
+학습 진행 상황은 <b>이용자의 기기 안에만</b> 저장되며 개발자의 서버로 전송되지 않습니다.
+개발자는 이용자를 식별할 수 있는 정보를 서버에 보관하지 않습니다.
+다만 앱에는 광고가 포함되어 있어, 광고 제공사(Google)와 결제 처리사가 아래와 같은 정보를 처리합니다.
+</div>
+
+<h2>1. 개발자가 직접 수집하지 않는 것</h2>
+<p>개발자는 다음을 <b>수집하지 않습니다</b>: 이름, 이메일 주소, 전화번호, 주소, 생년월일, 연락처 목록,
+사진, 정확한 위치, 계정 정보(앱에 회원가입·로그인 기능이 없습니다).
+개발자는 앱 이용자를 위한 별도의 서버를 운영하지 않으며, 학습 데이터를 수집하는 분석 도구도 넣지 않았습니다.</p>
+
+<h2>2. 기기 안에만 저장되는 정보</h2>
+<p>다음 정보는 앱이 기기 저장 영역(웹 <code>localStorage</code>)에 보관하며 외부로 전송되지 않습니다.
+앱을 삭제하면 함께 삭제되고, 앱 안의 <b>설정 → 진행 전체 초기화</b>로도 지울 수 있습니다.</p>
+<ul>
+  <li>유닛 완료 여부, 퀴즈 정답 기록, 복습(간격 반복) 일정</li>
+  <li>획득한 XP, 연속 학습일</li>
+  <li>테마 설정, 마지막으로 학습하던 위치</li>
+  <li>광고 제거 구매 여부(구매 상태 캐시)</li>
+</ul>
+
+<h2>3. 광고 — Google AdMob</h2>
+<p>무료 버전에는 Google AdMob 광고가 표시됩니다. 광고를 제공·측정하기 위해 Google 및 그 파트너가
+다음과 같은 정보를 처리할 수 있습니다.</p>
+<table>
+  <tr><th>처리되는 정보</th><th>목적</th></tr>
+  <tr><td>광고 식별자(Android 광고 ID / iOS IDFA)</td><td>광고 게재 빈도 제한, 성과 측정, (동의 시) 관심 기반 광고</td></tr>
+  <tr><td>IP 주소에서 추정한 대략적 위치, 기기·OS 정보</td><td>지역에 맞는 광고 게재, 사기·무효 트래픽 방지</td></tr>
+  <tr><td>광고 노출·클릭 기록</td><td>광고 성과 측정 및 정산</td></tr>
+</table>
+<p>이 정보는 Google 이 처리자로서 다루며, 개발자는 개별 이용자를 식별할 수 있는 형태로 열람하지 않습니다
+(집계된 노출·수익 통계만 확인합니다).</p>
+
+<h3>동의와 선택권</h3>
+<ul>
+  <li><b>유럽경제지역·영국 등</b>: 첫 실행 시 Google 사용자 메시지 플랫폼(UMP) 동의 창이 표시되며,
+      맞춤 광고 사용 여부를 선택할 수 있습니다. 동의하지 않으면 비개인화 광고만 표시됩니다.</li>
+  <li><b>iOS</b>: 앱 추적 투명성(ATT) 권한 요청이 표시됩니다. <b>허용하지 않아도 앱의 모든 학습 기능을
+      그대로 사용할 수 있으며</b>, 이 경우 광고 식별자를 이용한 추적이 이루어지지 않습니다.</li>
+  <li>기기 설정에서 언제든 광고 식별자를 재설정하거나 맞춤 광고를 끌 수 있습니다.</li>
+  <li><b>광고 제거 인앱 구매</b> 시 광고 SDK 가 광고를 불러오지 않습니다.</li>
+</ul>
+<p>Google 의 처리 내용: <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">Google 이 파트너 사이트·앱에서 데이터를 사용하는 방식</a></p>
+
+<h2>4. 인앱 구매 — 스토어 및 RevenueCat</h2>
+<p>"광고 제거"를 구매하면 결제 자체는 Apple App Store 또는 Google Play 가 처리합니다.
+<b>개발자는 카드번호 등 결제수단 정보를 받지 않으며 저장하지도 않습니다.</b></p>
+<p>구매 상태를 확인·복원하기 위해 구매 검증 서비스인 RevenueCat, Inc. 가 스토어가 발급한
+구매 영수증과 앱이 자동 생성한 <b>익명 식별자</b>를 처리합니다. 이 식별자는 이용자의 이름·이메일과
+연결되지 않습니다.</p>
+
+<h2>5. 아동</h2>
+<p>앱은 만 13세 미만 아동을 대상으로 하지 않으며, 아동으로부터 개인정보를 의도적으로 수집하지 않습니다.</p>
+
+<h2>6. 보관 기간</h2>
+<p>개발자가 보관하는 이용자 개인정보가 없으므로 개발자 측 보관 기간은 해당되지 않습니다.
+기기 내 학습 데이터는 이용자가 삭제할 때까지 기기에 남습니다.
+Google·RevenueCat·스토어의 보관 기간은 각 사의 정책을 따릅니다.</p>
+
+<h2>7. 이용자의 권리</h2>
+<p>거주 지역의 법률(예: GDPR, 대한민국 개인정보 보호법, 캘리포니아 CCPA)에 따라 열람·정정·삭제·처리 제한을
+요구할 수 있습니다. 개발자는 이용자를 식별할 수 있는 정보를 보관하지 않으므로, 기기 내 데이터는
+앱 삭제 또는 앱 내 초기화로 즉시 삭제할 수 있습니다. 광고 관련 정보는 Google 에, 구매 관련 정보는
+스토어 또는 RevenueCat 에 직접 요청할 수 있으며, 문의는 아래 주소로 주시면 안내하겠습니다.</p>
+
+<h2>8. 방침 변경</h2>
+<p>내용이 바뀌면 이 페이지를 갱신하고 시행일을 수정합니다. 중요한 변경은 앱 업데이트 설명에 안내합니다.</p>
+
+<h2>9. 문의</h2>
+<p>Daniel · <a href="mailto:mlldaniel.hwang@gmail.com">mlldaniel.hwang@gmail.com</a></p>
+
+<h2>10. 상표 및 콘텐츠 고지</h2>
+<p>"Matrix" 는 The Matrix.org Foundation C.I.C. 의 상표입니다. 이 앱은 재단이 만들거나 보증하거나
+후원하지 않은 <b>비공식 학습 앱</b>이며 재단과 어떠한 제휴 관계도 없습니다.
+앱에는 Matrix Specification(© The Matrix.org Foundation C.I.C.)에서 파생된 내용이 포함되어 있고
+그 부분은 <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache License 2.0</a>의
+조건을 따릅니다. 한국어 해설과 유닛 구성, 퀴즈 문항, 앱 코드의 저작권은 개발자에게 있습니다.</p>
+
+<hr>
+
+<h1>Privacy Policy</h1>
+<p class="meta">스펙마스터 · Effective 2026-08-19</p>
+
+<div class="note">
+<b>Summary.</b> The app has no accounts and collects no name, email, or phone number.
+Your learning progress is stored <b>only on your device</b> and is never sent to the developer's servers.
+The developer holds no personally identifying information. The free version does show ads, so
+Google (advertising) and the app stores plus RevenueCat (purchase validation) process the data below.
+</div>
+
+<h2>1. What the developer never collects</h2>
+<p>No name, email address, phone number, postal address, date of birth, contacts, photos, or precise
+location. The app has no sign-up or login. The developer runs no server for app users and includes
+no analytics SDK.</p>
+
+<h2>2. Stored on your device only</h2>
+<p>Kept in the app's local storage and never transmitted: unit completion, quiz answer history,
+spaced-repetition review schedule, XP, streak, theme preference, last position, and whether the
+ad-removal purchase is active. Deleting the app removes all of it; <b>Settings → Reset all progress</b>
+also clears it.</p>
+
+<h2>3. Advertising — Google AdMob</h2>
+<p>The free version displays Google AdMob ads. To serve and measure ads, Google and its partners may
+process your advertising identifier (Android Advertising ID / iOS IDFA), approximate location derived
+from IP address, device and OS information, and ad impression/click records. Google acts as the
+processor; the developer sees only aggregate impression and revenue statistics, never data identifying
+an individual user.</p>
+<h3>Consent and your choices</h3>
+<ul>
+  <li><b>EEA, UK and similar regions</b>: a Google User Messaging Platform (UMP) consent form appears on
+      first launch. If you decline personalized ads, only non-personalized ads are shown.</li>
+  <li><b>iOS</b>: an App Tracking Transparency prompt appears. <b>Declining does not restrict any learning
+      feature</b>; no tracking via the advertising identifier takes place.</li>
+  <li>You can reset your advertising identifier or opt out of personalized ads in your device settings.</li>
+  <li>Buying <b>Remove ads</b> stops the ad SDK from requesting ads.</li>
+</ul>
+<p>See <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">How Google uses information from sites or apps that use our services</a>.</p>
+
+<h2>4. In-app purchase — App stores and RevenueCat</h2>
+<p>Payment for "Remove ads" is handled entirely by the Apple App Store or Google Play.
+<b>The developer never receives or stores payment card details.</b> To verify and restore purchases,
+RevenueCat, Inc. processes the store-issued purchase receipt and an <b>anonymous app user identifier</b>
+generated by the app, which is not linked to your name or email.</p>
+
+<h2>5. Children</h2>
+<p>The app is not directed to children under 13 and does not knowingly collect their personal information.</p>
+
+<h2>6. Retention</h2>
+<p>The developer retains no personal data. On-device learning data remains until you delete it.
+Google, RevenueCat, and the app stores retain data according to their own policies.</p>
+
+<h2>7. Your rights</h2>
+<p>Depending on where you live (e.g. GDPR, Korea's PIPA, California's CCPA) you may request access,
+correction, deletion, or restriction of processing. Because the developer stores no identifying
+information, on-device data can be erased immediately by deleting the app or resetting progress in
+Settings. Requests about advertising data go to Google, and purchase data to the relevant app store
+or RevenueCat; contact the developer below and you will be directed appropriately.</p>
+
+<h2>8. Changes</h2>
+<p>Updates to this policy will be posted on this page with a revised effective date. Material changes
+will be noted in the app's release notes.</p>
+
+<h2>9. Contact</h2>
+<p>Daniel · <a href="mailto:mlldaniel.hwang@gmail.com">mlldaniel.hwang@gmail.com</a></p>
+
+<h2>10. Trademark and content notice</h2>
+<p>"Matrix" is a trademark of The Matrix.org Foundation C.I.C. This is an <b>unofficial</b> study app,
+not created, endorsed, or sponsored by the Foundation, and not affiliated with it. The learning
+app contains material derived from the Matrix Specification (© The Matrix.org Foundation C.I.C.); that
+material is subject to the <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache License 2.0</a>.
+The Korean prose, unit structure, quiz items, and application code are copyright of the developer.</p>
+
+</body>
+</html>
