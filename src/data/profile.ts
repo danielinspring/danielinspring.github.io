@@ -20,6 +20,8 @@ export interface Job {
   place: string;
   partTime?: boolean;
   points: string[];
+  /** One line of results, for places that do not list the works themselves. */
+  result?: string;
   tech: string;
 }
 
@@ -36,8 +38,8 @@ export const jobs: Job[] = [
     points: [
       '통신 서비스의 서버와 로그인, 모바일 SDK, 클라우드 인프라를 맡고 있습니다.',
       '최근에는 암호화 통화가 동작하는 전화기 시제품의 펌웨어까지 개발합니다.',
-      '실제 기기에서 그룹 통화를 100번 연속으로 성공했고, 이전 클라우드 환경 5개를 사고 없이 종료했습니다.',
     ],
+    result: '실제 기기에서 그룹 통화를 100번 연속으로 성공했고, 이전 클라우드 환경 5개를 사고 없이 종료했습니다.',
     tech: 'Kotlin Multiplatform, TypeScript, Rust, Python, C, Terraform, Kubernetes, AWS',
   },
   {

@@ -1,5 +1,5 @@
 ---
-import { jobs } from '../data/profile';
+import { jobs, profile } from '../data/profile';
 import { dot, steps } from '../lib/timeline';
 import CareerStairs from './CareerStairs.astro';
 
@@ -10,6 +10,7 @@ const recent = 3;
 <section class="career" id="career" aria-labelledby="career-title">
   <div class="panel on-dark">
     <h2 id="career-title">2016년부터 아홉&nbsp;회사에서 일했습니다</h2>
+    <a class="pdf" href="/resume.pdf" download={`${profile.name}-경력.pdf`}>경력 PDF 받기</a>
     <div class="reading">
       <p aria-hidden="true"><b data-now="domain">{jobs[0].domain}</b><span data-now="when">{dot(jobs[0].start)} – 현재</span></p>
       <CareerStairs docked />
@@ -27,7 +28,7 @@ const recent = 3;
           <strong>{job.company}</strong>, {job.role}<br />
           <span class="when"><time datetime={job.start}>{dot(job.start)}</time>{' – '}{job.end ? <time datetime={job.end}>{dot(job.end)}</time> : <mark>현재</mark>}</span>, {job.place}
         </p>
-        {job.points.length > 0 && <ul>{job.points.map((p) => <li>{p}</li>)}</ul>}
+        {job.points.length > 0 && <ul>{[...job.points, job.result].filter(Boolean).map((p) => <li>{p}</li>)}</ul>}
         {n === 0 && <p class="more"><a href="#work">아래 대표 작업에서 자세히 보실 수 있습니다.</a></p>}
         <p class="tech">{job.tech}</p>
       </li>
@@ -65,6 +66,8 @@ const recent = 3;
   .career { display: grid; grid-template-columns: 5fr 7fr; background: linear-gradient(90deg, var(--green) calc(100% * 5 / 12), var(--white) 0); }
   .panel { position: sticky; top: 0; height: 100svh; align-self: start; display: flex; flex-direction: column; justify-content: space-between; color: var(--white); padding: calc(var(--bar) + 2.5rem) 3.5rem 1.5rem var(--gutter); }
   .panel h2 { font-size: clamp(2.25rem, 3.4vw, 3.5rem); max-width: 7.5em; }
+  .pdf { align-self: start; margin: 1rem 0 auto; padding: .5rem 0; font-weight: 600; text-decoration-color: var(--green-mid); }
+  .pdf:hover { text-decoration-color: currentColor; }
   .reading { position: relative; }
   .reading p { position: absolute; left: 0; top: 0; display: grid; font-size: 1.0625rem; line-height: 1.4; }
   .reading b { font-size: clamp(1.25rem, 1.7vw, 1.625rem); font-weight: 750; letter-spacing: -.02em; }
@@ -110,7 +113,7 @@ const recent = 3;
   @media print {
     .career { display: block; background: none; }
     .panel { position: static; height: auto; padding: 1rem 0 0; }
-    .reading, .strip { display: none; }
+    .reading, .strip, .pdf { display: none; }
     .entries { padding: 0; }
     .job { break-inside: avoid; padding: 1rem 0; }
   }

@@ -2,7 +2,7 @@ import { device, facts, jobs, profile, proofs, works } from '../data/profile';
 import { dot, techs } from './timeline';
 
 /* The terminal's files, written from the same records as the page. */
-export interface File { kind: 'file'; name: string; date: string; text: string; run?: 'calls' }
+export interface File { kind: 'file'; name: string; date: string; text: string; run?: 'calls'; link?: string }
 export interface Dir { kind: 'dir'; name: string; date: string; about?: string; items: Node[] }
 export type Node = File | Dir;
 
@@ -27,7 +27,7 @@ export const makeDisk = (today = new Date()): Dir => {
         `기간: ${dot(job.start)} – ${job.end ? dot(job.end) : '현재'}`,
         `근무: ${job.place}`,
       ])), at),
-      ...(job.points.length ? [file('work.md', md('# 한 일', list(job.points)), at)] : []),
+      ...(job.points.length ? [file('work.md', md('# 한 일', list([...job.points, ...(job.result ? [job.result] : [])])), at)] : []),
       file('stack.md', md('# 사용한 기술', list(job.tech.split(', '))), at),
       ...made.map(([id, w]) => file(`${id}.md`, md(`# ${w.title}`, w.body, `> ${w.check}`, `기술: ${w.tech}`, `그림 보기: \`open ${id}\``), at)),
     ];
@@ -43,6 +43,7 @@ export const makeDisk = (today = new Date()): Dir => {
     file('about.md', md('# 소개', ...facts.map((f) => md(`## ${f.name}`, list(f.lines.map((l) => l.replaceAll('\u00a0', ' '))))))),
     file('contact.md', md('# 연락처', list([`메일: ${profile.email}`, `GitHub: ${profile.github}`]))),
     file('device.md', md(...device.map((d, i) => md(`${i ? '##' : '#'} ${d.title}`, d.body, !!d.tech && `기술: ${d.tech}`)), '3D로 보기: `open device`')),
+    { ...file('resume.pdf', ''), link: '/resume.pdf' },
     file('skills.md', md('# 여러 회사에서 쓴 기술', list(techs.map(([name, used]) => `${name}: ${used.map((u) => u.company).join(', ')}`)))),
   ]);
   return dir('', [dir('home', [home])]);

@@ -7,7 +7,7 @@ import { dot } from './timeline';
 /** `run` is a command that a click on the text types and runs. */
 export interface Span { t: string; c?: 'dir' | 'exe' | 'head' | 'dim' | 'now' | 'hit' | 'err' | 'step' | 'tread'; run?: string }
 export type Line = Span[];
-export type Effect = { do: 'clear' } | { do: 'open'; id: string } | { do: 'calls' };
+export type Effect = { do: 'clear' } | { do: 'open'; id: string } | { do: 'save'; href: string } | { do: 'calls' };
 export interface Result { lines: Line[]; effect?: Effect }
 
 interface Input { args: string[]; raw: string; stdin: string[] | null; last: boolean; cols: number }
@@ -41,6 +41,7 @@ export const helpRows: [string, string][] = [
   ['neofetch', '한눈에 보는 프로필'],
   ['calls', '통화 100번 기록 다시 그리기'],
   ['open 이름', '페이지에서 그림 보기'],
+  ['open resume.pdf', '경력 PDF 받기'],
   ['encrypt 문장', '브라우저에서 암호화하기'],
   ['history, clear', '지난 명령, 화면 지우기'],
 ];
@@ -110,6 +111,7 @@ export class Shell {
   private span(node: Node, parts: string[], name = node.name): Span {
     const path = this.abs(parts);
     if (node.kind === 'dir') return { t: name + '/', c: 'dir', run: `ls ${path}` };
+    if (node.link) return { t: name, c: 'exe', run: `open ${path}` };
     return node.run ? { t: name + '*', c: 'exe', run: `bash ${path}` } : { t: name, run: `cat ${path}` };
   }
 
@@ -201,6 +203,7 @@ export class Shell {
       const node = this.find(path);
       if (!node) err.push(...bad(`${name}: ${path}: 그런 파일이나 디렉터리가 없습니다`).err);
       else if (node.kind === 'dir') err.push(...bad(`${name}: ${path}: 디렉터리입니다`).err);
+      else if (node.link) err.push(...bad(`${name}: ${path}: 글로 읽을 수 없는 파일입니다. open ${path}로 받아 보세요.`).err);
       else files.push({ path, file: node });
     }
     const lines = paths.length ? files.flatMap((f) => f.file.text.split('\n')) : (stdin ?? []);
@@ -232,9 +235,10 @@ export class Shell {
       const loose: { node: Node; parts: string[]; name: string }[] = [];
       const show = (entries: { node: Node; parts: string[]; name: string }[]) => {
         if (flags.has('l')) {
-          const size = Math.max(...entries.map((e) => String(e.node.kind === 'dir' ? e.node.items.length : bytes(e.node.text)).length));
+          const weigh = (n: Node) => n.kind === 'dir' ? String(n.items.length) : n.link ? 'PDF' : String(bytes(n.text));
+          const size = Math.max(...entries.map((e) => weigh(e.node).length));
           out.push(...entries.map(({ node, parts, name }): Line => [
-            { t: `${node.kind === 'dir' ? 'drwxr-xr-x' : node.run ? '-rwxr-xr-x' : '-rw-r--r--'} ${String(node.kind === 'dir' ? node.items.length : bytes(node.text)).padStart(size)} ${node.date} `, c: 'dim' },
+            { t: `${node.kind === 'dir' ? 'drwxr-xr-x' : node.run ? '-rwxr-xr-x' : '-rw-r--r--'} ${weigh(node).padStart(size)} ${node.date} `, c: 'dim' },
             this.span(node, parts, name),
           ]));
         } else if (last) {
@@ -429,6 +433,7 @@ export class Shell {
     open: ({ args }) => {
       const name = (args[0] ?? '').replace(/\/$/, '').split('/').pop()!.replace(/\.md$/, '');
       if (!name) return bad(`open: 이름을 적어 주세요. 예: open calls`);
+      if (name === 'resume.pdf') return { out: [plain('경력 PDF를 받습니다.')], err: [], effect: { do: 'save', href: '/resume.pdf' } };
       const job = jobs.find((j) => j.id === name || folder(j) === name);
       const id = Object.hasOwn(places, name) ? places[name] : job?.id;
       if (!id) return bad(`open: ${name}: 페이지에 없는 이름입니다. ${Object.keys(places).slice(0, 12).join(', ')} 중에서 골라 보세요.`);

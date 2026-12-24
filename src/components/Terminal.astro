@@ -52,7 +52,7 @@ const keys = [
 
 <script>
   import { Shell, flat, type Line } from '../lib/shell';
-  import { works } from '../data/profile';
+  import { profile, works } from '../data/profile';
 
   const root = document.querySelector<HTMLElement>('.terminal')!;
   const view = root.querySelector<HTMLElement>('.view')!;
@@ -150,6 +150,12 @@ const keys = [
     if (effect?.do === 'calls') {
       await calls(mine);
       view.scrollTop = view.scrollHeight;
+    }
+    if (effect?.do === 'save') {
+      const link = document.createElement('a');
+      link.href = effect.href;
+      link.download = `${profile.name}-경력.pdf`;
+      link.click();
     }
     if (effect?.do === 'open') {
       input.blur();

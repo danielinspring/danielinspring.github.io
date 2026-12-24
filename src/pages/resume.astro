@@ -1,0 +1,102 @@
+---
+import '../styles/global.css';
+import { facts, fields, jobs, profile, works } from '../data/profile';
+import { faces } from '../lib/block';
+import { dot, steps, techs } from '../lib/timeline';
+
+/* The sheet that scripts/resume.mjs prints to resume.pdf after every build. It holds only what the page already
+   says, and the sheet itself is removed from the published files. */
+const today = new Date();
+const site = Astro.site!.host;
+const made = (id: string) => Object.values(works).filter((w) => w.job === id);
+
+/* The career stairs once more, small enough for a letterhead. */
+const wide = 200;
+const rise = 6.4;
+const stairs = steps.map((s) => ({ now: !s.end, part: s.partTime, ...faces({ x: s.x * wide, y: 74, w: s.w * wide - 0.8, h: (s.i + 1) * rise, d: 4 }) }));
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>{`${profile.name} 경력`}</title>
+    <meta name="author" content={profile.name} />
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>{profile.name} <span>{profile.nameEn}</span></h1>
+        <p class="lead">서버부터 손에 쥐는 기기까지 만드는 소프트웨어 엔지니어입니다.</p>
+        <p class="where">
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
+          <a href={profile.github}>{profile.github.replace('https://', '')}</a>
+          <a href={Astro.site!.href}>{site}</a>
+        </p>
+      </div>
+      <svg viewBox="0 0 206 76" aria-hidden="true">
+        {stairs.map((s) => <g><polygon points={s.side} fill="var(--shade)" /><polygon points={s.top} fill={s.now ? 'var(--yellow)' : s.part ? 'var(--green-soft)' : 'var(--green-mid)'} /><polygon points={s.front} fill="var(--green)" /></g>)}
+      </svg>
+    </header>
+
+    <section>
+      <h2>경력</h2>
+      {jobs.map((job) => (
+        <article>
+          <p class="when">{dot(job.start)} – {job.end ? dot(job.end) : '현재'}</p>
+          <div>
+            <h3>{job.built}</h3>
+            <p class="who"><b>{job.company}</b>, {job.role}, {job.place}</p>
+            {job.points.length > 0 && <ul>{job.points.map((p) => <li>{p}</li>)}</ul>}
+            {made(job.id).length > 1 && <ul class="made">{made(job.id).map((w) => <li><b>{w.title}</b>: {w.check}</li>)}</ul>}
+            <p class="tech">{job.tech}</p>
+          </div>
+        </article>
+      ))}
+    </section>
+
+    <section>
+      <h2>기술</h2>
+      <dl>
+        <div><dt>여러 회사에서 사용</dt><dd>{techs.map(([name]) => name).join(', ')}</dd></div>
+        {fields.map((f) => <div><dt>{f.name}</dt><dd>{f.skills}</dd></div>)}
+      </dl>
+    </section>
+
+    <section>
+      <h2>학력과 활동</h2>
+      <dl>
+        {facts.map((f) => <div><dt>{f.name}</dt><dd>{f.lines.map((l) => <span>{l}</span>)}</dd></div>)}
+      </dl>
+    </section>
+    <p class="asof">{today.getFullYear()}년 {today.getMonth() + 1}월 기준</p>
+  </body>
+</html>
+
+<style>
+  @page { size: A4; margin: 15mm 16mm 16mm; @bottom-right { content: counter(page) ' / ' counter(pages); font: 500 8pt 'Wanted Sans', sans-serif; color: #41574e; } }
+  body { font-size: 9pt; line-height: 1.5; max-width: 178mm; margin: 0 auto; }
+  header { display: grid; grid-template-columns: 1fr 49mm; gap: 5mm; align-items: end; padding-bottom: 5mm; border-bottom: .6mm solid var(--ink); }
+  svg { width: 100%; }
+  h1 { font-size: 25pt; font-weight: 850; letter-spacing: -.035em; line-height: 1; }
+  h1 span { font-size: 11pt; font-weight: 600; letter-spacing: -.01em; color: var(--ink-2); margin-left: .3em; }
+  .lead { font-size: 11pt; font-weight: 650; margin-top: 3mm; letter-spacing: -.015em; }
+  .where { margin-top: 1.5mm; display: flex; flex-wrap: wrap; gap: 0 3.5mm; }
+  .where a { text-decoration: none; }
+  h2 { font-size: 13pt; font-weight: 800; letter-spacing: -.025em; margin: 5.5mm 0 2mm; break-after: avoid; }
+  article, dl div { display: grid; grid-template-columns: 34mm 1fr; column-gap: 4mm; }
+  article { padding: 2.6mm 0; border-top: .2mm solid var(--rule); break-inside: avoid; }
+  .when { font-weight: 600; font-variant-numeric: tabular-nums; }
+  h3 { font-size: 10.5pt; font-weight: 750; letter-spacing: -.02em; line-height: 1.4; }
+  .who { margin-top: .3mm; }
+  ul { list-style: disc; padding-left: 1.1em; margin-top: 1mm; }
+  li::marker { color: var(--green); }
+  .made { margin-top: 0; }
+  .tech { font-size: 8.25pt; margin-top: 1mm; }
+  dl div { padding: 1.3mm 0; border-top: .2mm solid var(--rule); break-inside: avoid; }
+  dt { font-weight: 700; }
+  dd span { display: block; }
+  .asof { margin-top: 4mm; font-size: 8pt; color: var(--ink-2); }
+  @media screen { body { padding: 15mm 0; } }
+</style>

@@ -7,7 +7,7 @@
     "predev": "npm run font",
     "dev": "astro dev",
     "prebuild": "npm run font",
-    "build": "astro build",
+    "build": "astro build && node scripts/resume.mjs",
     "preview": "astro preview"
   },
   "dependencies": {
