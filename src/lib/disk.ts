@@ -1,4 +1,4 @@
-import { device, facts, jobs, profile, proofs, works } from '../data/profile';
+import { device, facts, freelance, jobs, profile, proofs, works } from '../data/profile';
 import { dot, techs } from './timeline';
 
 /* The terminal's files, written from the same records as the page. */
@@ -36,6 +36,12 @@ export const makeDisk = (today = new Date()): Dir => {
     }
     return dir(folder(job), items, at, job.domain);
   });
+  const { end } = freelance;
+  career.push(dir(folder(freelance), [
+    file('README.md', md(`# ${freelance.built}`, list([`기간: ${freelance.start} – ${end}`])), end),
+    file('work.md', md('# 한 일', list(freelance.points)), end),
+    file('stack.md', md('# 사용한 기술', list(freelance.tech.split(', '))), end),
+  ], end, freelance.domain));
 
   const home = dir('daniel', [
     file('README.md', md(`# ${profile.name}`, '서버부터 손에 쥐는 기기까지 만드는 소프트웨어 엔지니어입니다.', list(proofs.map((p) => p.text)))),

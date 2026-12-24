@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { facts, fields, jobs, profile, works } from '../data/profile';
+import { facts, fields, freelance, jobs, profile, works } from '../data/profile';
 import { faces } from '../lib/block';
 import { dot, steps, techs } from '../lib/timeline';
 
@@ -54,6 +54,14 @@ const stairs = steps.map((s) => ({ now: !s.end, part: s.partTime, ...faces({ x: 
           </div>
         </article>
       ))}
+      <article>
+        <p class="when">{freelance.start} – {freelance.end}</p>
+        <div>
+          <h3>{freelance.built}</h3>
+          <ul>{freelance.points.map((p) => <li>{p}</li>)}</ul>
+          <p class="tech">{freelance.tech}</p>
+        </div>
+      </article>
     </section>
 
     <section>

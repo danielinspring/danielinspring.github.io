@@ -161,6 +161,23 @@ export const jobs: Job[] = [
   },
 ];
 
+/** Finished work for clients beside the jobs. Only the years are on record. */
+export const freelance = {
+  id: 'freelance',
+  domain: '외주 개발',
+  built: '외주로 만든 프로그램과 웹사이트 5건',
+  start: '2016',
+  end: '2021',
+  points: [
+    '코딩 로봇을 블록 코딩 프로그램에 연동하고 설치 파일까지 제작했습니다.',
+    '쇼핑몰 웹사이트의 서버와 화면을 개발했습니다.',
+    '여러 클라우드 저장소를 한곳에서 쓰는 데스크톱 앱의 화면을 개발했습니다.',
+    '영상을 이미지로 나누고 좌표를 기록하는 AI 학습용 라벨링 도구를 개발했습니다.',
+    '웹사이트 개편 작업에 참여했습니다.',
+  ],
+  tech: 'JavaScript, Electron, Node.js, Vue.js, Java, Ruby on Rails, Tailwind CSS',
+};
+
 /** Counts are drawn one to one, so they must stay equal to what was measured. */
 export const works = {
   calls: {
@@ -240,5 +257,5 @@ export const device = [
 export const facts = [
   { name: '학력', lines: ['한동대학교 학사, 2011\u00a0–\u00a02018', '컴퓨터공학과 전자공학 복수전공'] },
   { name: '언어', lines: ['한국어와 영어로 업무를 진행합니다.', '프랑스어와 크메르어로 대화할 수 있습니다.'] },
-  { name: '자격과 활동', lines: ['스크럼 마스터 인증, LearnQuest', '방글라데시 NGO 전산 지원, 2019\u00a0–\u00a02024'] },
+  { name: '자격과 활동', lines: ['스크럼 마스터 인증, LearnQuest', '방글라데시 NGO 전산 지원, 2019\u00a0–\u00a02024', '대학 보안 동아리 GHOST, 2015: CMS 개발, 네트워크와 웹 보안 교육'] },
 ];

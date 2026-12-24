@@ -1,6 +1,6 @@
 ---
 import { jobs, profile } from '../data/profile';
-import { dot, steps } from '../lib/timeline';
+import { beside, dot, steps } from '../lib/timeline';
 import CareerStairs from './CareerStairs.astro';
 
 /** Recent jobs lead; older ones are set smaller. */
@@ -18,7 +18,7 @@ const recent = 3;
   </div>
   <div class="strip" aria-hidden="true">
     <p><b data-now="domain">{jobs[0].domain}</b><span data-now="when">{dot(jobs[0].start)} – 현재</span></p>
-    <div>{steps.map((s) => <i data-step={s.id} class:list={{ now: !s.end }} style={`left:${s.x * 100}%;width:${s.w * 100}%`}></i>)}</div>
+    <div><i data-step={beside.id} class="beside" style={`left:${beside.x * 100}%;width:${beside.w * 100}%`}></i>{steps.map((s) => <i data-step={s.id} class:list={{ now: !s.end }} style={`left:${s.x * 100}%;width:${s.w * 100}%`}></i>)}</div>
   </div>
   <ol class="entries">
     {jobs.map((job, n) => (
@@ -33,6 +33,12 @@ const recent = 3;
         <p class="tech">{job.tech}</p>
       </li>
     ))}
+    <li id={beside.id} class="job older" data-domain={beside.domain} data-when={beside.when}>
+      <h3>{beside.built}</h3>
+      <p class="meta when">{beside.when}</p>
+      <ul>{beside.points.map((p) => <li>{p}</li>)}</ul>
+      <p class="tech">{beside.tech}</p>
+    </li>
   </ol>
 </section>
 
@@ -104,6 +110,7 @@ const recent = 3;
     .strip div { position: relative; height: .5rem; margin-top: .4rem; background: var(--step-foot); }
     .strip i { position: absolute; top: 0; bottom: 0; background: var(--step-dim); border-right: 1px solid var(--green); }
     .strip i.now { background: color-mix(in oklab, var(--yellow) 55%, var(--green)); }
+    .strip i.beside:not(.active) { background: none; }
     .strip i.active { background: var(--white); z-index: 1; }
     .strip i.now.active { background: var(--yellow); }
     .entries { padding: .5rem var(--gutter) 1rem; }

@@ -11,7 +11,7 @@ const first = 'tree -L 1 career';
 const { lines } = await shell.run(first);
 const boot = [
   `DANIEL/OS ${shell.version}  (${dot(jobs[jobs.length - 1].start)}부터 가동 중)`,
-  `기본 메모리 640K 정상, 경력 ${jobs.length}건, 파일 ${shell.files}개를 불러왔습니다.`,
+  `기본 메모리 640K 정상, 회사 ${jobs.length}곳, 파일 ${shell.files}개를 불러왔습니다.`,
   '폴더나 파일 이름을 누르면 열립니다. 명령 목록은 help입니다.',
 ];
 const now = `~/career/${folder(jobs[0])}`;
@@ -267,7 +267,7 @@ const keys = [
   .screen, .screen button, .screen input { font: 400 1.25rem/1.5 'NeoDunggeunmo', 'D2Coding', 'Menlo', monospace; }
   .screen { color: var(--green-soft); }
   .title { display: flex; justify-content: space-between; gap: 1rem; padding: .3rem 1rem; background: var(--green-mid); color: var(--shade); font-size: 1rem; }
-  .view { height: 32.25rem; overflow-y: auto; padding: 1rem; cursor: text; scrollbar-color: var(--green-mid) var(--shade); }
+  .view { height: 34.125rem; overflow-y: auto; padding: 1rem; cursor: text; scrollbar-color: var(--green-mid) var(--shade); }
   .log :global(p), .log p { white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: wrap; }
   .log :global(button) { display: inline; padding: 0; border: 0; background: none; color: var(--white); text-align: left; white-space: pre-wrap; cursor: pointer; text-decoration: underline; text-decoration-color: var(--green-mid); text-underline-offset: .25em; }
   .log :global(button:hover) { background: var(--green-soft); color: var(--shade); text-decoration: none; }

@@ -1,10 +1,11 @@
 ---
-import { dot, steps, years } from '../lib/timeline';
+import { beside, dot, steps, years } from '../lib/timeline';
 
 /* The career drawn as a staircase. Width is time, taken from the real dates; each job is one step, newest
    on top. Front faces are not distorted, so they read true against the year axis. On phones each step still
    starts at its real date but runs on to the edge of the screen, with its lit tread as long as the job; names
    sit on the step where there is room and beside it where there is not.
+   The freelance years overlap the jobs, so they are one low block in front of the stairs, not a step.
    `docked` is the small copy that stays beside the career entries. It repeats links the page already has, so
    keyboards and screen readers pass over it. */
 interface Props { docked?: boolean }
@@ -27,6 +28,15 @@ const { docked = false } = Astro.props;
         </a>
       </li>
     ))}
+    <li class="base" style={`--x:${beside.x};--w:${beside.w}`} data-step={beside.id}>
+      <a href={`#${beside.id}`} tabindex={docked ? -1 : undefined} aria-label={`${beside.domain} ${beside.points.length}건, ${beside.start}년부터 ${beside.end}년까지`}>
+        <span class="rise">
+          <span class="side right"></span>
+          <span class="tread"></span>
+          <span class="face"><span class="label"><b>{beside.domain}</b><small><i>{beside.points.length}건, </i>{beside.when}</small></span></span>
+        </span>
+      </a>
+    </li>
   </ol>
   <div class="years" aria-hidden="true">{years.map((y) => <b>{y}</b>)}</div>
 </nav>
@@ -58,17 +68,22 @@ const { docked = false } = Astro.props;
     --depth: clamp(1rem, 2.2svh, 2.4rem);
     --row: calc(var(--lift) + var(--depth));
     --axis: 2.75rem;
-    position: relative; height: calc(var(--row) * var(--n) + var(--axis)); container-type: inline-size;
+    --low: 1.75rem; --near: .6rem;  /* the block in front: its height and depth */
+    --foot: calc(var(--low) + var(--near));
+    position: relative; height: calc(var(--foot) + var(--row) * var(--n) + var(--axis)); container-type: inline-size;
   }
   ol { position: absolute; inset: 0 0 var(--axis); list-style: none; margin: 0; padding: 0; overflow: clip; overflow-clip-margin: 6rem; pointer-events: none; }
   li {
     --top: var(--white); --front: color-mix(in oklab, var(--step), var(--block) calc(var(--i) * 12.5%));
     position: absolute; bottom: 0; left: calc(var(--x) * 100%); width: calc(var(--w) * 100%);
-    height: calc(var(--row) * (var(--i) + 1) - var(--depth));
+    height: calc(var(--foot) + var(--row) * (var(--i) + 1) - var(--depth));
     translate: calc((var(--k) - var(--rest)) * var(--depth) * var(--i)) 0;
     z-index: calc(20 - var(--i));
   }
-  .part { --top: var(--green-mid); }
+  .part, .base { --top: var(--green-mid); }
+  .base { --i: 0; --depth: var(--near); --front: var(--step); height: var(--low); z-index: 21; }
+  .base i { font-style: normal; }
+  .base .label { top: 0; height: var(--low); display: flex; align-items: center; gap: .5rem; }
   .now { --top: var(--yellow); }
   a, .rise, .face { position: absolute; inset: 0; display: block; color: var(--white); text-decoration: none; }
   a { pointer-events: auto; outline-offset: 5px; }
@@ -87,11 +102,12 @@ const { docked = false } = Astro.props;
   .full a:hover .rise, .full a:focus-visible .rise { translate: 0 -.6rem; }
   .full a:hover b, .full a:focus-visible b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
 
-  .docked { --lift: clamp(1.2rem, 3.1svh, 2.2rem); --depth: clamp(.7rem, 1.7svh, 1.3rem); --axis: 2.25rem; }
+  .docked { --lift: clamp(1.2rem, 3.1svh, 2.2rem); --depth: clamp(.7rem, 1.7svh, 1.3rem); --axis: 2.25rem; --low: .7rem; --near: .4rem; }
   .docked li:not(.active) { --top: var(--step-dim); --front: var(--step); }
   .docked li.now:not(.active) { --top: color-mix(in oklab, var(--yellow) 55%, var(--green)); }
   .docked li.active .rise { translate: 0 -.75rem; }
   .docked li.active { --front: var(--step-lit); }
+  .docked .base.active { --top: var(--white); }
   .docked .label { display: none; }
   .docked a:hover .tread { background: var(--green-soft); }
   .docked .years b { font-size: .8125rem; padding-left: .3rem; }
@@ -104,15 +120,17 @@ const { docked = false } = Astro.props;
 
   @media (min-width: 60.01rem) { .brief .label small span { display: none; } }
   @media (min-width: 60.01rem) and (max-width: 88rem) { .label small span { display: none; } }
-  @media (max-width: 24rem) { .full .years b:not(:nth-child(4n + 1)) { color: transparent; } }
+  @media (max-width: 24rem) { .full .base i { display: none; } .full .years b:not(:nth-child(4n + 1)) { color: transparent; } }
   @media (max-width: 60rem) {
     .docked { display: none; }
-    .full { --lift: 2rem; --depth: .75rem; --axis: 2.25rem; }
+    .full { --lift: 1.8rem; --depth: .75rem; --axis: 2.25rem; --low: 1.5rem; --near: .5rem; }
     .full li { width: auto; right: calc(var(--gutter) * -1); }
     .full .side { display: none; }
     .full .tread { background: var(--step-dim); }
     .full .tread::after { content: ''; position: absolute; inset: 0 auto 0 0; width: calc(var(--w) * 100cqw); background: var(--top); }
     .full .now .tread::after { width: 100%; }
+    .full .base { width: calc(var(--w) * 100%); right: auto; }
+    .full .base .tread::after { width: 100%; }
     .full .face { background: linear-gradient(var(--front), var(--step-foot) 5rem); }
     .full .label { top: 0; height: var(--lift); display: flex; align-items: center; gap: .5rem; font-size: 1rem; }
     .full .label small { font-size: .8125rem; }

@@ -1,4 +1,4 @@
-import { jobs } from '../data/profile';
+import { freelance, jobs } from '../data/profile';
 
 /** One year axis for every career drawing on the page. It always ends with the year after the build. */
 export const firstYear = 2016;
@@ -20,6 +20,14 @@ export const steps = [...jobs].reverse().map((job, i) => {
   const to = job.end ? months(job.end) + 1 : now;
   return { ...job, i, x: from / span, w: (to - from) / span };
 });
+
+/** The freelance years, which run beside the jobs. */
+export const beside = {
+  ...freelance,
+  when: `${freelance.start} – ${freelance.end}`,
+  x: months(`${freelance.start}-01`) / span,
+  w: (months(`${freelance.end}-12`) + 1 - months(`${freelance.start}-01`)) / span,
+};
 
 /* Which jobs used what. Only technology used in two jobs or more makes the chart. */
 const alias: Record<string, string> = { 'Kotlin Multiplatform': 'Kotlin', 'AWS EKS': 'AWS' };

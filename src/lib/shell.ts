@@ -1,4 +1,4 @@
-import { jobs, profile } from '../data/profile';
+import { freelance, jobs, profile } from '../data/profile';
 import { folder, makeDisk, type Dir, type File, type Node } from './disk';
 import { dot } from './timeline';
 
@@ -238,7 +238,7 @@ export class Shell {
           const weigh = (n: Node) => n.kind === 'dir' ? String(n.items.length) : n.link ? 'PDF' : String(bytes(n.text));
           const size = Math.max(...entries.map((e) => weigh(e.node).length));
           out.push(...entries.map(({ node, parts, name }): Line => [
-            { t: `${node.kind === 'dir' ? 'drwxr-xr-x' : node.run ? '-rwxr-xr-x' : '-rw-r--r--'} ${weigh(node).padStart(size)} ${node.date} `, c: 'dim' },
+            { t: `${node.kind === 'dir' ? 'drwxr-xr-x' : node.run ? '-rwxr-xr-x' : '-rw-r--r--'} ${weigh(node).padStart(size)} ${node.date.padEnd(7)} `, c: 'dim' },
             this.span(node, parts, name),
           ]));
         } else if (last) {
@@ -403,6 +403,7 @@ export class Shell {
         out.push(line);
         if (side) out.push([{ t: '|/', c: 'dim' }]);
       });
+      out.push([{ t: '| * ', c: 'dim' }, { t: hash(freelance.id), c: 'step' }, { t: ` ${freelance.start} – ${freelance.end} ` }, { t: freelance.domain, c: 'dir', run: `cat ~/career/${folder(freelance)}/README.md ~/career/${folder(freelance)}/work.md` }, { t: `, ${freelance.points.length}건` }], [{ t: '|/', c: 'dim' }]);
       return ok(out);
     },
 
@@ -434,7 +435,7 @@ export class Shell {
       const name = (args[0] ?? '').replace(/\/$/, '').split('/').pop()!.replace(/\.md$/, '');
       if (!name) return bad(`open: 이름을 적어 주세요. 예: open calls`);
       if (name === 'resume.pdf') return { out: [plain('경력 PDF를 받습니다.')], err: [], effect: { do: 'save', href: '/resume.pdf' } };
-      const job = jobs.find((j) => j.id === name || folder(j) === name);
+      const job = [...jobs, freelance].find((j) => j.id === name || folder(j) === name);
       const id = Object.hasOwn(places, name) ? places[name] : job?.id;
       if (!id) return bad(`open: ${name}: 페이지에 없는 이름입니다. ${Object.keys(places).slice(0, 12).join(', ')} 중에서 골라 보세요.`);
       return { out: [plain(`${name}(으)로 이동합니다.`)], err: [], effect: { do: 'open', id } };
