@@ -1,0 +1,70 @@
+---
+import { facts, fields } from '../data/profile';
+import { dot, techs, years } from '../lib/timeline';
+
+---
+
+<section class="skills" id="skills" aria-labelledby="skills-title">
+  <div class="head">
+    <h2 id="skills-title">어떤 기술을 언제 썼는지</h2>
+    <p>두 곳 이상에서 쓴 기술만 연표에 표시했습니다. 노란색은 지금 쓰는 기술입니다.</p>
+  </div>
+  <div class="chart" style={`--years:${years.length}`}>
+    <ul>
+      {techs.map(([name, list]) => (
+        <li>
+          <b>{name}</b>
+          <span class="line" aria-hidden="true">
+            {list.map((s) => <i class:list={{ now: !s.end }} style={`left:${s.x * 100}%;width:${s.w * 100}%`} title={`${s.company}, ${dot(s.start)} – ${s.end ? dot(s.end) : '현재'}`}></i>)}
+          </span>
+          <span class="sr">{list.map((s) => s.company).join(', ')}</span>
+        </li>
+      ))}
+    </ul>
+    <div class="years" aria-hidden="true"><b></b><span>{years.map((y) => <i>{y}</i>)}</span></div>
+  </div>
+  <dl class="fields">
+    {fields.map((k) => (
+      <div>
+        <dt>{k.name}</dt>
+        <dd>{k.skills}</dd>
+      </div>
+    ))}
+  </dl>
+  <dl class="facts">
+    {facts.map((f) => <div><dt>{f.name}</dt>{f.lines.map((l) => <dd>{l}</dd>)}</div>)}
+  </dl>
+</section>
+
+<style>
+  .skills { padding: clamp(4rem, 8vw, 7rem) var(--gutter); }
+  .head { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 4rem; align-items: end; }
+  .chart { margin-top: clamp(2.5rem, 5vw, 3.5rem); }
+  ul { list-style: none; margin: 0; padding: 0; }
+  .chart li, .years { display: grid; grid-template-columns: 9rem 1fr; align-items: center; }
+  .chart li { height: 2.25rem; border-top: 1px solid var(--rule); }
+  .chart b { font-weight: 650; }
+  .line { position: relative; height: 1.15rem; }
+  .line i { position: absolute; top: 0; bottom: 0; background: var(--green); border-right: 2px solid var(--white); }
+  .line i.now { background: var(--yellow); }
+  .years { border-top: 2px solid var(--ink); }
+  .years span { display: grid; grid-template-columns: repeat(var(--years), minmax(0, 1fr)); }
+  .years i { font-style: normal; font-size: .9375rem; font-weight: 550; font-variant-numeric: tabular-nums; color: var(--ink-2); padding-top: .4rem; white-space: nowrap; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .fields, .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem 2.5rem; margin-top: 2.5rem; }
+  .facts { grid-template-columns: repeat(3, 1fr); padding-top: 2rem; border-top: 1px solid var(--rule); }
+  dt { font-weight: 750; font-size: 1.1875rem; letter-spacing: -.01em; }
+  dt + dd { margin-top: .4rem; }
+  @media (max-width: 60rem) {
+    .head { grid-template-columns: 1fr; }
+    .fields, .facts { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 40rem) {
+    .chart li, .years { grid-template-columns: 7rem 1fr; }
+    .chart li { height: 2.25rem; }
+    .years i { font-size: .75rem; justify-self: center; }
+    .years i:nth-child(even) { visibility: hidden; }
+    .fields, .facts { grid-template-columns: 1fr; gap: 1.5rem; }
+  }
+  @media print { .skills { padding: 1.5rem 0; } .chart, .fields, .facts { break-inside: avoid; } }
+</style>

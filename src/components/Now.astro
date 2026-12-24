@@ -1,0 +1,65 @@
+---
+import { profile } from '../data/profile';
+import Handset from './Handset.astro';
+/* Yellow is the colour of the present: the current job, and where to find me. The device stands on the terminal
+   below, which reads as the front of this last step, and speaks when the terminal does. */
+---
+
+<section class="current" id="contact" aria-labelledby="contact-title">
+  <div class="text">
+    <h2 id="contact-title">지금은 BCL에서 보안 통신과 통화 기기를 만들고 있습니다</h2>
+    <p>통신 서비스의 서버와 로그인, 모바일 SDK, 클라우드 인프라를 맡고, 전화기 시제품의 펌웨어까지 개발합니다.</p>
+    <p>AI 코딩 에이전트와 함께 개발하고, 결과는 테스트와 실제 기기로 직접 확인합니다.</p>
+    <dl>
+      <div><dt>메일</dt><dd><a href={`mailto:${profile.email}`}>{profile.email}</a></dd></div>
+      <div><dt>GitHub</dt><dd><a href={profile.github}>{profile.github.split('/').pop()}</a></dd></div>
+    </dl>
+  </div>
+  <svg class="phone" viewBox="0 0 238 334" role="img" aria-label="화면에 목소리 파형이 보이는 통화 기기 그림"><Handset x={1} y={334} w={200} /></svg>
+</section>
+
+<script>
+  const phone = document.querySelector<SVGElement>('.phone')!;
+  let quiet = 0;
+  document.addEventListener('terminal:talk', (e) => {
+    phone.classList.add('talking');
+    clearTimeout(quiet);
+    quiet = window.setTimeout(() => phone.classList.remove('talking'), (e as CustomEvent<number>).detail);
+  });
+</script>
+
+<style>
+  .current { background: var(--yellow); padding: clamp(4rem, 8vw, 7rem) var(--gutter) 0; display: grid; grid-template-columns: 7fr 5fr; gap: 3rem 4rem; }
+  .text { padding-bottom: clamp(4rem, 7vw, 6rem); }
+  h2 { max-width: 11.5em; }
+  p { margin-top: 1.5rem; max-width: 34rem; }
+  p + p { margin-top: .75rem; }
+  dl { margin-top: 2.5rem; border-top: 2px solid var(--ink); max-width: 38rem; }
+  dl div { display: grid; grid-template-columns: 6rem 1fr; align-items: baseline; border-bottom: 1px solid var(--ink); }
+  dt { font-weight: 700; }
+  dd { font-size: clamp(1.125rem, 1.6vw, 1.5rem); font-weight: 650; letter-spacing: -.015em; overflow-wrap: anywhere; }
+  dd a { display: inline-block; padding: .7rem 0; }
+  dd a:hover { text-decoration-thickness: 3px; }
+  svg { align-self: end; justify-self: center; width: min(100%, 18.5rem); }
+  .current :global(.front) { fill: var(--green); }
+  .current :global(.top) { fill: var(--green-mid); }
+  .current :global(.side) { fill: var(--shade); }
+  .current :global(.screen) { fill: var(--ink); }
+  .current :global(.voice) { fill: var(--green-soft); }
+  .phone :global(.voice) { transform-box: fill-box; transform-origin: 50% 50%; }
+  .talking :global(.voice:not(:last-child)) { animation: talk .42s ease-in-out infinite alternate; }
+  .talking :global(.voice:nth-child(6)) { animation-duration: .31s; }
+  .talking :global(.voice:nth-child(7)) { animation-duration: .37s; }
+  .talking :global(.voice:nth-child(8)) { animation-duration: .29s; }
+  @keyframes talk { from { transform: scaleY(.35); } to { transform: scaleY(1.45); } }
+  @media (max-width: 60rem) {
+    .current { grid-template-columns: 1fr; gap: 0; }
+    .text { padding-bottom: 3rem; }
+    dl div { grid-template-columns: 4.75rem 1fr; }
+    svg { width: 10.5rem; justify-self: end; margin-right: .5rem; }
+  }
+  @media print {
+    .current { background: none; display: block; padding: 1.5rem 0; break-inside: avoid; }
+    svg { display: none; }
+  }
+</style>

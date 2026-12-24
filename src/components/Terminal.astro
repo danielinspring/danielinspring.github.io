@@ -1,0 +1,305 @@
+---
+import { jobs } from '../data/profile';
+import { folder } from '../lib/disk';
+import { Shell } from '../lib/shell';
+import { dot } from '../lib/timeline';
+
+/* The career as folders, read with Linux commands on an old Korean DOS screen. The first screen is written at
+   build time, so it is there before, and without, any script. */
+const shell = new Shell();
+const first = 'tree -L 1 career';
+const { lines } = await shell.run(first);
+const boot = [
+  `DANIEL/OS ${shell.version}  (${dot(jobs[jobs.length - 1].start)}부터 가동 중)`,
+  `기본 메모리 640K 정상, 경력 ${jobs.length}건, 파일 ${shell.files}개를 불러왔습니다.`,
+  '폴더나 파일 이름을 누르면 열립니다. 명령 목록은 help입니다.',
+];
+const now = `~/career/${folder(jobs[0])}`;
+const keys = [
+  ['지금 하는 일', `cat ${now}/README.md ${now}/work.md`],
+  ['경력을 커밋 기록으로', 'git log'],
+  ['쿠버네티스를 쓴 회사', 'grep -r Kubernetes ~/career'],
+  ['통화 100번 재현', 'calls'],
+  ['프로필', 'neofetch'],
+  ['명령 목록', 'help'],
+];
+---
+
+<section class="terminal on-dark" id="terminal" aria-labelledby="terminal-title">
+  <div class="head">
+    <h2 id="terminal-title">경력을 터미널로 열어 보세요</h2>
+    <p>회사마다 폴더가 있고, 한 일이 마크다운 파일로 들어 있습니다. 명령을 몰라도 아래 버튼을 누르면 됩니다.</p>
+  </div>
+  <div class="screen">
+    <p class="title" aria-hidden="true"><span data-where>guest@daniel: ~</span><span>Tab 자동 완성, ↑ 지난 명령</span></p>
+    <div class="view">
+      <div class="log" role="log" aria-label="터미널 출력" tabindex="0">
+        {boot.map((l) => <p>{l}</p>)}
+        <p>&nbsp;</p>
+        <p><span class="ps">guest@daniel:~$</span> {first}</p>
+        {lines.map((line) => <p>{line.map((s) => s.run ? <button type="button" class={s.c} data-run={s.run}>{s.t}</button> : <span class={s.c}>{s.t}</span>)}</p>)}
+      </div>
+      <form class="line" hidden>
+        <label class="ps" for="command">guest@daniel:~$</label>
+        <input id="command" type="text" maxlength="200" placeholder=" " autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="터미널 명령" />
+      </form>
+    </div>
+  </div>
+  <div class="keys" hidden>
+    {keys.map(([name, run]) => <button type="button" data-run={run}>{name}</button>)}
+  </div>
+</section>
+
+<script>
+  import { Shell, flat, type Line } from '../lib/shell';
+  import { works } from '../data/profile';
+
+  const root = document.querySelector<HTMLElement>('.terminal')!;
+  const view = root.querySelector<HTMLElement>('.view')!;
+  const log = root.querySelector<HTMLElement>('.log')!;
+  const form = root.querySelector<HTMLFormElement>('.line')!;
+  const input = root.querySelector<HTMLInputElement>('#command')!;
+  const label = form.querySelector<HTMLElement>('.ps')!;
+  const title = root.querySelector<HTMLElement>('[data-where]')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const shell = new Shell();
+  const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
+  /** One job at a time; raising the number stops whatever is still typing or drawing. */
+  let turn = 0;
+  let busy = false;
+  let back = 0;
+  let unsent = '';
+
+  form.hidden = false;
+  root.querySelector<HTMLElement>('.keys')!.hidden = false;
+
+  const prompt = () => `guest@daniel:${shell.where}$`;
+  const talk = (ms: number) => { if (!calm.matches) document.dispatchEvent(new CustomEvent('terminal:talk', { detail: ms })); };
+  const columns = () => {
+    const ruler = document.createElement('span');
+    ruler.textContent = '0'.repeat(20);
+    ruler.style.position = 'absolute';
+    log.append(ruler);
+    const each = ruler.getBoundingClientRect().width / 20;
+    ruler.remove();
+    return Math.floor(log.clientWidth / each);
+  };
+
+  const draw = (line: Line) => {
+    const p = document.createElement('p');
+    for (const s of line) {
+      const part = document.createElement(s.run ? 'button' : 'span');
+      part.textContent = s.t;
+      if (s.c) part.className = s.c;
+      if (s.run) { (part as HTMLButtonElement).type = 'button'; part.dataset.run = s.run; }
+      p.append(part);
+    }
+    if (!flat(line)) p.textContent = '\u00a0';
+    log.append(p);
+    return p;
+  };
+  const echo = (command: string) => {
+    const p = draw([{ t: command }]);
+    const ps = document.createElement('span');
+    ps.className = 'ps';
+    ps.textContent = prompt();
+    p.prepend(ps, ' ');
+    return p;
+  };
+  /* A long answer is read from its top, so the command that asked for it stays in view. */
+  const settle = (from: HTMLElement) => {
+    const top = from.offsetTop - log.offsetTop;
+    view.scrollTop = Math.min(top, view.scrollHeight - view.clientHeight);
+  };
+
+  /* The hundred calls of the record, drawn again one by one. */
+  const calls = async (mine: number) => {
+    const total = works.calls.count;
+    const wide = Math.min(20, Math.floor(columns() / 2));
+    const step = calm.matches ? 0 : 34;
+    draw([{ t: `그룹 통화 ${total}번을 연속으로 건 시험 기록을 다시 그립니다.` }]);
+    const field = draw([{ t: ' ' }]);
+    field.textContent = '';
+    field.setAttribute('aria-hidden', 'true');
+    const count = draw([{ t: ' ' }]);
+    count.setAttribute('aria-hidden', 'true');
+    for (let n = 1; n <= total; n++) {
+      if (mine !== turn) return void draw([{ t: '^C 멈췄습니다.', c: 'err' }]);
+      const cell = document.createElement('span');
+      cell.className = 'tread';
+      cell.textContent = '■' + (n % wide === 0 ? '\n' : '');
+      field.append(cell);
+      count.textContent = `통화 ${String(n).padStart(3)} / ${total}`;
+      if (step) { view.scrollTop = view.scrollHeight; talk(400); await wait(step); }
+    }
+    draw([{ t: `${total}번 중 ${total}번 성공했습니다.`, c: 'now' }]);
+  };
+
+  const run = async (command: string) => {
+    const mine = ++turn;
+    busy = true;
+    const from = echo(command);
+    const { lines, effect } = await shell.run(command, columns());
+    lines.forEach(draw);
+    label.textContent = prompt();
+    title.textContent = `guest@daniel: ${shell.where}`;
+    talk(Math.min(1600, 500 + lines.length * 60));
+    if (effect?.do === 'clear') log.replaceChildren(...[...log.children].slice(log.children.length - lines.length));
+    settle(from);
+    if (effect?.do === 'calls') {
+      await calls(mine);
+      view.scrollTop = view.scrollHeight;
+    }
+    if (effect?.do === 'open') {
+      input.blur();
+      document.getElementById(effect.id)?.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
+    }
+    if (mine === turn) busy = false;
+  };
+
+  /* A click types the command first, so it also shows how it is written. */
+  const type = async (command: string) => {
+    const mine = ++turn;
+    if (busy) await wait(40);
+    if (!calm.matches) {
+      input.value = '';
+      view.scrollTop = view.scrollHeight;
+      const pace = Math.min(28, 420 / command.length);
+      for (const ch of command) {
+        if (mine !== turn) return;
+        input.value += ch;
+        input.scrollLeft = input.scrollWidth;
+        await wait(pace);
+      }
+      await wait(120);
+      if (mine !== turn) return;
+    }
+    input.value = '';
+    await run(command);
+  };
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const command = input.value;
+    input.value = '';
+    back = 0;
+    if (command.trim()) run(command);
+    else { echo(''); view.scrollTop = view.scrollHeight; }
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (e.isComposing) return;
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      const next = back + (e.key === 'ArrowUp' ? 1 : -1);
+      if (next < 0 || next > shell.history.length) return;
+      e.preventDefault();
+      if (!back) unsent = input.value;
+      back = next;
+      input.value = back ? shell.history[shell.history.length - back] : unsent;
+      input.setSelectionRange(input.value.length, input.value.length);
+    } else if (e.key === 'Tab' && !e.shiftKey && input.value) {
+      // With nothing typed, or nothing to add, Tab moves on as it does everywhere else.
+      const { line, choices } = shell.complete(input.value);
+      if (line === input.value && choices.length < 2) return;
+      e.preventDefault();
+      if (line === input.value) {
+        echo(input.value);
+        draw([{ t: choices.map((c) => c.trim()).join('  ') }]);
+        view.scrollTop = view.scrollHeight;
+      }
+      input.value = line;
+    } else if (e.ctrlKey && e.key === 'c' && input.selectionStart === input.selectionEnd) {
+      e.preventDefault();
+      if (busy) turn++;
+      else echo(input.value + '^C');
+      input.value = '';
+      view.scrollTop = view.scrollHeight;
+    } else if (e.ctrlKey && e.key === 'l') {
+      e.preventDefault();
+      log.replaceChildren();
+    }
+  });
+
+  root.addEventListener('click', (e) => {
+    const button = (e.target as HTMLElement).closest<HTMLElement>('[data-run]');
+    if (button) {
+      type(button.dataset.run!);
+      // With a mouse the next thing is often a command of one's own; on a phone the keyboard would cover the answer.
+      if (e.detail && matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
+      return;
+    }
+    // A click on empty screen is a click on the prompt, unless it was a selection.
+    if ((e.target as HTMLElement).closest('.view') && getSelection()?.isCollapsed) input.focus({ preventScroll: true });
+  });
+
+  /* The first screen comes up line by line, once, when it is reached. */
+  if (!calm.matches && root.getBoundingClientRect().top > innerHeight) {
+    [...log.children, form].forEach((p, i) => (p as HTMLElement).style.setProperty('--n', String(i)));
+    view.classList.add('wait');
+    const seen = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      seen.disconnect();
+      view.classList.replace('wait', 'boot');
+      talk(1400);
+    }, { threshold: 0.5 });
+    seen.observe(view);
+  }
+</script>
+
+<style is:global>
+  @font-face { font-family: 'NeoDunggeunmo'; font-display: swap; src: url('@kfonts/neodgm/neodgm.woff2') format('woff2'); }
+</style>
+<style>
+  /* Two thirds of the page make the eighty columns of the old screens. */
+  .terminal { background: var(--ink); color: var(--white); padding: 2.5rem var(--gutter) 4rem; display: grid; grid-template: 'screen head' auto 'screen keys' 1fr / 2fr 1fr; gap: 0 4rem; }
+  .head { grid-area: head; }
+  h2 { font-size: clamp(1.75rem, 2.7vw, 2.5rem); letter-spacing: -.03em; }
+  .head p { margin-top: 1rem; color: var(--green-soft); }
+
+  .screen { grid-area: screen; min-width: 0; background: var(--shade); border: 2px solid var(--green-mid); }
+  .screen, .screen button, .screen input { font: 400 1.25rem/1.5 'NeoDunggeunmo', 'D2Coding', 'Menlo', monospace; }
+  .screen { color: var(--green-soft); }
+  .title { display: flex; justify-content: space-between; gap: 1rem; padding: .3rem 1rem; background: var(--green-mid); color: var(--shade); font-size: 1rem; }
+  .view { height: 32.25rem; overflow-y: auto; padding: 1rem; cursor: text; scrollbar-color: var(--green-mid) var(--shade); }
+  .log :global(p), .log p { white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: wrap; }
+  .log :global(button) { display: inline; padding: 0; border: 0; background: none; color: var(--white); text-align: left; white-space: pre-wrap; cursor: pointer; text-decoration: underline; text-decoration-color: var(--green-mid); text-underline-offset: .25em; }
+  .log :global(button:hover) { background: var(--green-soft); color: var(--shade); text-decoration: none; }
+  .terminal :global(.ps) { color: var(--green-mid); }
+  .log :global(.dim), .log :global(.step) { color: var(--green-mid); }
+  .log :global(.head), .log :global(.tread) { color: var(--white); }
+  .log :global(.now) { color: var(--yellow); }
+  .log :global(.hit) { background: var(--green-soft); color: var(--shade); }
+  .log :global(.err) { color: var(--white); }
+  .line { display: flex; gap: .5em; }
+  .line[hidden], .keys[hidden] { display: none; }
+  .line label { white-space: nowrap; }
+  .line input { flex: 1; min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--white); caret-color: var(--yellow); caret-shape: block; outline: none; }
+  .line input:placeholder-shown:not(:focus) { background: linear-gradient(var(--yellow) 0 0) 0 55% / .5em 1em no-repeat; animation: blink 1.1s steps(1) infinite; }
+  .screen:focus-within { outline: 3px solid var(--yellow); outline-offset: 3px; }
+  .log:focus-visible { outline: none; }
+  @keyframes blink { 50% { background-size: 0 0; } }
+
+  .keys { grid-area: keys; display: flex; flex-wrap: wrap; align-content: start; gap: .6rem; margin-top: 1.75rem; }
+  .keys button { border: 2px solid var(--green-mid); background: none; font-weight: 650; padding: .55rem 1.1rem; cursor: pointer; transition: background-color .2s, color .2s; }
+  .keys button:hover { background: var(--green-soft); color: var(--ink); }
+
+  .view.wait > * { visibility: hidden; }
+  .view.boot .log :global(p), .view.boot .line { animation: show .01s calc(var(--n, 0) * 75ms) backwards; }
+  @keyframes show { from { visibility: hidden; } }
+
+  @media (max-width: 60rem) {
+    .terminal { display: block; }
+    .screen { margin-top: 1.5rem; }
+    .keys { margin-top: 1rem; }
+  }
+  @media (max-width: 40rem) {
+    .terminal { padding-top: 2.5rem; }
+    .screen { margin-inline: calc(var(--gutter) * -1); border-inline: 0; }
+    .screen, .screen button, .screen input { font-size: 1rem; line-height: 1.6; }
+    .title span:last-child { display: none; }
+    .view { height: min(36.5rem, 70svh); padding: .9rem .75rem; }
+    .log :global(button) { padding: .2rem 0; }
+  }
+  @media print { .terminal { display: none; } }
+</style>

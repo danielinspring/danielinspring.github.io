@@ -1,0 +1,71 @@
+---
+import { profile } from '../data/profile';
+const links = [
+  { id: 'career', name: '경력' },
+  { id: 'work', name: '작업' },
+  { id: 'device', name: '기기' },
+  { id: 'skills', name: '기술' },
+  { id: 'contact', name: '연락처' },
+];
+---
+
+<div class="bar" inert>
+  <a class="home" href="#top">{profile.nameEn}</a>
+  <nav aria-label="지금 보는 곳">
+    {links.map((l) => <a href={`#${l.id}`}>{l.name}</a>)}
+  </nav>
+</div>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('.bar')!;
+  const links = [...bar.querySelectorAll<HTMLAnchorElement>('nav a')];
+  const targets = links.map((a) => document.querySelector<HTMLElement>(a.hash)!);
+  const opening = document.querySelector<HTMLElement>('.opening')!;
+  const contact = document.querySelector<HTMLElement>('#contact')!;
+  const personal = document.querySelector<HTMLElement>('#personal')!;
+  let shown = false;
+  let current = -1;
+  let queued = false;
+
+  const read = () => {
+    queued = false;
+    const next = opening.getBoundingClientRect().bottom < 80 && contact.getBoundingClientRect().top > innerHeight * 0.5;
+    if (next !== shown) {
+      shown = next;
+      bar.classList.toggle('on', shown);
+      bar.inert = !shown;
+    }
+    const reached = (t: HTMLElement) => t.getBoundingClientRect().top <= innerHeight * 0.4;
+    let at = targets.findLastIndex(reached);
+    // The other personal work sits between two links and belongs to neither.
+    if (links[at]?.hash === '#device' && reached(personal)) at = -1;
+    if (at === current) return;
+    current = at;
+    links.forEach((a, i) => (i === at ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+  };
+  addEventListener('scroll', () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(read);
+  }, { passive: true });
+  read();
+</script>
+
+<style>
+  .bar { position: fixed; inset: 0 0 auto; z-index: 10; height: var(--bar); display: flex; align-items: center; gap: 2rem; padding: 0 var(--gutter); background: var(--ink); color: var(--white); visibility: hidden; transform: translateY(-100%); transition: transform .35s var(--out), visibility 0s .35s; }
+  .bar.on { visibility: visible; transform: none; transition: transform .35s var(--out); }
+  .bar :focus-visible { outline-color: var(--yellow); }
+  a { text-decoration: none; }
+  .home { font-weight: 750; padding: .5rem 0; }
+  nav { display: flex; gap: 1.75rem; margin-left: auto; }
+  nav a { font-weight: 550; padding: .5rem 0; border-bottom: 2px solid transparent; color: var(--green-soft); }
+  nav a:hover { color: var(--white); }
+  nav a[aria-current] { color: var(--white); border-color: var(--yellow); }
+  @media (max-width: 60rem) {
+    .bar { inset: auto 0 0; height: calc(3.5rem + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); gap: 0; transform: translateY(100%); }
+    .home { display: none; }
+    nav { flex: 1; margin: 0; justify-content: space-between; gap: 0; }
+    nav a { padding: .8rem .35rem; }
+  }
+  @media print { .bar { display: none; } }
+</style>

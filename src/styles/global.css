@@ -1,0 +1,57 @@
+@font-face {
+  font-family: 'Wanted Sans';
+  font-weight: 400 1000;
+  font-display: swap;
+  src: url('../assets/fonts/wanted-sans-subset.woff2') format('woff2');
+}
+
+:root {
+  --green: #0a4f38;
+  --block: #1f8461;       /* front of a lit block */
+  --shade: #05291c;       /* side of a block */
+  --step: #15714f;        /* front of the first career step; the last one reaches --block */
+  --step-foot: #0c5a40;   /* where a step's front meets the ground */
+  --step-dim: #3f8f72;    /* tread of a step that is not being read */
+  --step-lit: #2c9a73;    /* front of the step being read; carries no text */
+  --green-mid: #7fb8a0;
+  --green-soft: #c4e0d5;
+  --pale: #e9f2ee;
+  --ink: #0b2119;
+  --ink-2: #41574e;
+  --rule: #c3d3cb;
+  --yellow: #ffc933;
+  --white: #ffffff;
+  --gutter: max(clamp(1.25rem, 4vw, 4rem), calc((100vw - 100rem) / 2));
+  --bar: 4rem;
+  --out: cubic-bezier(.16, 1, .3, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--white); color: var(--ink);
+  font: 450 1.0625rem/1.7 'Wanted Sans', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  word-break: keep-all; overflow-wrap: break-word;
+  caret-color: var(--green);
+}
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.15; }
+h2 { font-size: clamp(2.25rem, 4.6vw, 4rem); font-weight: 800; letter-spacing: -.035em; }
+p { text-wrap: pretty; }
+a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; }
+img, svg { display: block; max-width: 100%; height: auto; }
+button, input { font: inherit; color: inherit; }
+::selection { background: var(--yellow); color: var(--ink); }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+.on-dark :focus-visible { outline-color: var(--yellow); }
+.tech { color: var(--ink-2); font-size: .9375rem; line-height: 1.6; }
+.on-dark .tech { color: var(--green-soft); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+@media print {
+  .on-dark { background: none !important; color: var(--ink) !important; }
+  .on-dark p, .on-dark .tech { color: inherit !important; }
+}

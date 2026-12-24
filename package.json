@@ -1,0 +1,23 @@
+{
+  "name": "danielinspring.github.io",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "font": "node scripts/subset-font.mjs",
+    "predev": "npm run font",
+    "dev": "astro dev",
+    "prebuild": "npm run font",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/wanted-sans": "^5.2.1",
+    "@kfonts/neodgm": "^0.5.0",
+    "astro": "^7.5.3",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.188.0",
+    "subset-font": "^2.10.0"
+  }
+}

@@ -1,0 +1,117 @@
+---
+import { jobs } from '../data/profile';
+import { dot, steps } from '../lib/timeline';
+import CareerStairs from './CareerStairs.astro';
+
+/** Recent jobs lead; older ones are set smaller. */
+const recent = 3;
+---
+
+<section class="career" id="career" aria-labelledby="career-title">
+  <div class="panel on-dark">
+    <h2 id="career-title">2016년부터 아홉&nbsp;회사에서 일했습니다</h2>
+    <div class="reading">
+      <p aria-hidden="true"><b data-now="domain">{jobs[0].domain}</b><span data-now="when">{dot(jobs[0].start)} – 현재</span></p>
+      <CareerStairs docked />
+    </div>
+  </div>
+  <div class="strip" aria-hidden="true">
+    <p><b data-now="domain">{jobs[0].domain}</b><span data-now="when">{dot(jobs[0].start)} – 현재</span></p>
+    <div>{steps.map((s) => <i data-step={s.id} class:list={{ now: !s.end }} style={`left:${s.x * 100}%;width:${s.w * 100}%`}></i>)}</div>
+  </div>
+  <ol class="entries">
+    {jobs.map((job, n) => (
+      <li id={job.id} class:list={['job', { now: !job.end, older: n >= recent }]} data-domain={job.domain} data-when={`${dot(job.start)} – ${job.end ? dot(job.end) : '현재'}`}>
+        <h3>{job.built}</h3>
+        <p class="meta">
+          <strong>{job.company}</strong>, {job.role}<br />
+          <span class="when"><time datetime={job.start}>{dot(job.start)}</time>{' – '}{job.end ? <time datetime={job.end}>{dot(job.end)}</time> : <mark>현재</mark>}</span>, {job.place}
+        </p>
+        {job.points.length > 0 && <ul>{job.points.map((p) => <li>{p}</li>)}</ul>}
+        {n === 0 && <p class="more"><a href="#work">아래 대표 작업에서 자세히 보실 수 있습니다.</a></p>}
+        <p class="tech">{job.tech}</p>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<script>
+  const section = document.querySelector<HTMLElement>('.career')!;
+  const entries = [...section.querySelectorAll<HTMLElement>('.job')];
+  const marks = [...section.querySelectorAll<HTMLElement>('[data-step]')];
+  const say = (what: string, text: string) => section.querySelectorAll(`[data-now='${what}']`).forEach((e) => (e.textContent = text));
+  let active = '';
+
+  /* The entry at a line just below the top is the one being read; a jump lands its entry above that line. */
+  const read = () => {
+    const line = Math.min(innerHeight * 0.36, 220);
+    const entry = entries.findLast((e) => e.getBoundingClientRect().top <= line) ?? entries[0];
+    if (entry.id === active) return;
+    active = entry.id;
+    marks.forEach((m) => m.classList.toggle('active', m.dataset.step === active));
+    say('domain', entry.dataset.domain!);
+    say('when', entry.dataset.when!);
+  };
+  let queued = false;
+  addEventListener('scroll', () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; read(); });
+  }, { passive: true });
+  read();
+</script>
+
+<style>
+  .career { display: grid; grid-template-columns: 5fr 7fr; background: linear-gradient(90deg, var(--green) calc(100% * 5 / 12), var(--white) 0); }
+  .panel { position: sticky; top: 0; height: 100svh; align-self: start; display: flex; flex-direction: column; justify-content: space-between; color: var(--white); padding: calc(var(--bar) + 2.5rem) 3.5rem 1.5rem var(--gutter); }
+  .panel h2 { font-size: clamp(2.25rem, 3.4vw, 3.5rem); max-width: 7.5em; }
+  .reading { position: relative; }
+  .reading p { position: absolute; left: 0; top: 0; display: grid; font-size: 1.0625rem; line-height: 1.4; }
+  .reading b { font-size: clamp(1.25rem, 1.7vw, 1.625rem); font-weight: 750; letter-spacing: -.02em; }
+  .reading span { color: var(--green-soft); font-variant-numeric: tabular-nums; }
+  .strip { display: none; }
+  .entries { list-style: none; padding: calc(var(--bar) + 1rem) var(--gutter) 3rem clamp(2.5rem, 5vw, 5.5rem); }
+  .job { padding: 2.1rem 0; border-top: 1px solid var(--rule); scroll-margin-top: var(--bar); }
+  .job:first-child { border-top: 0; padding-top: 1.5rem; padding-bottom: 3rem; }
+  h3 { font-size: clamp(1.5rem, 2.1vw, 2rem); font-weight: 750; letter-spacing: -.025em; line-height: 1.3; max-width: 22em; }
+  .job.now h3 { font-size: clamp(1.75rem, 3.1vw, 2.875rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.22; }
+  .job:target h3 { text-decoration: underline; text-decoration-color: var(--green-mid); text-decoration-thickness: .16em; text-underline-offset: .22em; }
+  .older { padding: 1.75rem 0; }
+  .older h3 { font-size: clamp(1.25rem, 1.5vw, 1.5rem); }
+  .older .meta { margin-top: .5rem; }
+  .older ul, .older .tech { margin-top: .7rem; }
+  .meta { margin-top: 1rem; line-height: 1.6; }
+  .meta strong { font-weight: 700; }
+  .when { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  mark { background: var(--yellow); color: inherit; font-weight: 700; padding: .05em .35em; }
+  ul { list-style: disc; margin-top: 1.1rem; padding-left: 1.1rem; max-width: 40rem; }
+  ul li + li { margin-top: .35rem; }
+  ul li::marker { color: var(--green); }
+  .more { margin-top: 1rem; font-weight: 600; }
+  .job .tech { margin-top: 1rem; max-width: 40rem; }
+
+  @media (max-width: 60rem) {
+    .career { display: block; background: none; }
+    .panel { position: static; height: auto; background: var(--green); padding: 3rem var(--gutter) 1.75rem; }
+    .reading { display: none; }
+    .strip { display: block; position: sticky; top: 0; z-index: 4; background: var(--green); color: var(--white); padding: .6rem var(--gutter) .7rem; }
+    .strip p { display: flex; justify-content: space-between; font-size: .9375rem; line-height: 1.4; }
+    .strip b { font-weight: 700; }
+    .strip span { font-variant-numeric: tabular-nums; color: var(--green-soft); }
+    .strip div { position: relative; height: .5rem; margin-top: .4rem; background: var(--step-foot); }
+    .strip i { position: absolute; top: 0; bottom: 0; background: var(--step-dim); border-right: 1px solid var(--green); }
+    .strip i.now { background: color-mix(in oklab, var(--yellow) 55%, var(--green)); }
+    .strip i.active { background: var(--white); z-index: 1; }
+    .strip i.now.active { background: var(--yellow); }
+    .entries { padding: .5rem var(--gutter) 1rem; }
+    .job { padding: 1.6rem 0; scroll-margin-top: 3.75rem; }
+    .job:first-child { padding: 1.75rem 0 2rem; }
+  }
+  @media print {
+    .career { display: block; background: none; }
+    .panel { position: static; height: auto; padding: 1rem 0 0; }
+    .reading, .strip { display: none; }
+    .entries { padding: 0; }
+    .job { break-inside: avoid; padding: 1rem 0; }
+  }
+</style>

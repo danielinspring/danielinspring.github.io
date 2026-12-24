@@ -1,0 +1,161 @@
+---
+import { Picture } from 'astro:assets';
+import board from '../assets/round-board.png';
+import exploded from '../assets/round-device-exploded.png';
+import poster from '../assets/round-device.png';
+import model from '../assets/models/round-device.glb?url';
+import { device } from '../data/profile';
+
+const [first, inside, made] = device;
+---
+
+<section class="device on-dark" id="device" data-model={model} aria-labelledby="device-title">
+  <div class="pin">
+    <div class="poster"><Picture src={poster} formats={['avif', 'webp']} widths={[480, 900]} sizes="(max-aspect-ratio: 9/10) 120vw, 66vw" alt="" loading="lazy" /></div>
+    <canvas aria-hidden="true"></canvas>
+    <div class="tags" aria-hidden="true">
+      <span data-part="front">앞 케이스</span>
+      <span data-part="display">화면</span>
+      <span data-part="board">회로 기판</span>
+      <span data-part="battery">배터리와 스피커</span>
+      <span data-part="back">뒤 덮개</span>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <h2 id="device-title">{first.title}</h2>
+        <p>{first.body}</p>
+        <p class="only-3d">화면에는 실제 펌웨어의 파일 받기 화면을 옮겼습니다.</p>
+      </div>
+      <div class="step">
+        <h3>{inside.title}</h3>
+        <p>{inside.body}</p>
+      </div>
+      <div class="step">
+        <h3>{made.title}</h3>
+        <p>{made.body}</p>
+        <p class="tech">{made.tech}</p>
+      </div>
+    </div>
+    <div class="still">
+      <Picture src={exploded} formats={['avif', 'webp']} widths={[640, 1200]} sizes="(max-width: 60rem) 92vw, 54vw" alt="앞 케이스, 화면, 회로 기판, 배터리와 스피커, 뒤 덮개를 나란히 분리한 모습" />
+      <Picture src={poster} formats={['avif', 'webp']} widths={[480, 900]} sizes="(max-width: 60rem) 46vw, 27vw" alt="파일을 받는 화면이 켜진 원형 기기의 앞모습" />
+      <Picture src={board} formats={['avif', 'webp']} widths={[480, 900]} sizes="(max-width: 60rem) 46vw, 27vw" alt="부품이 올라간 지름 56mm 원형 회로 기판" />
+    </div>
+    <div class="controls">
+      <button type="button" data-turn="-1" aria-label="기기를 왼쪽으로 돌리기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5v6h6" /><path d="M4.6 11A8 8 0 1 1 6 17.5" /></svg></button>
+      <button type="button" data-turn="1" aria-label="기기를 오른쪽으로 돌리기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 5v6h-6" /><path d="M19.4 11A8 8 0 1 0 18 17.5" /></svg></button>
+      <a href="#personal">다음 내용으로</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  const section = document.querySelector<HTMLElement>('#device')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hasWebGL = () => {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    return !!gl;
+  };
+
+  if (!calm && hasWebGL()) {
+    // A phone on its side has no room for text beside the model, so it keeps the still pictures.
+    const squat = matchMedia('(max-height: 34rem) and (min-aspect-ratio: 9/10)');
+    let failed = false;
+    let timer = 0;
+    const near = new IntersectionObserver(([entry]) => {
+      clearTimeout(timer);
+      if (!entry.isIntersecting || squat.matches) return;
+      // Someone jumping straight past to the end should not download the model.
+      timer = window.setTimeout(async () => {
+        near.disconnect();
+        squat.removeEventListener('change', watch);
+        try {
+          const { startDeviceScene } = await import('../scripts/device-scene');
+          await startDeviceScene(section, section.dataset.model!);
+        } catch (error) {
+          console.error('3D 장면을 불러오지 못했습니다.', error);
+          failed = true;
+          lay();
+        }
+      }, 250);
+    }, { rootMargin: '150% 0px' });
+    const watch = () => { near.unobserve(section); near.observe(section); };
+
+    // The tall layout is set before anything loads, so later sections do not move.
+    const lay = () => section.classList.toggle('is-3d', !squat.matches && !failed);
+    lay();
+    squat.addEventListener('change', lay);
+    squat.addEventListener('change', watch);
+    near.observe(section);
+
+    // On upright screens the poster takes the room above the first text, as the scene does.
+    const first = section.querySelector<HTMLElement>('.step')!;
+    new ResizeObserver(() => section.style.setProperty('--room', `${Math.max(140, first.offsetTop - 12)}px`)).observe(first);
+  }
+</script>
+
+<style>
+  .device { background: var(--ink); color: var(--white); }
+  h2, h3 { font-weight: 800; letter-spacing: -.035em; font-size: clamp(2rem, 3.7vw, 3.5rem); line-height: 1.18; }
+  .step p { margin-top: 1.25rem; color: var(--green-soft); max-width: 31rem; }
+  canvas, .tags, .only-3d, .poster, .controls { display: none; }
+
+  /* Without WebGL, or with reduced motion: text beside three still pictures */
+  .device:not(.is-3d) .pin { display: grid; grid-template-columns: 5fr 7fr; gap: 4rem; align-items: center; padding: clamp(4rem, 8vw, 7rem) var(--gutter); }
+  /* The scene leaves its last pose on the text; it does not apply here. */
+  .device:not(.is-3d) .step { opacity: 1 !important; transform: none !important; }
+  .device:not(.is-3d) .step + .step { margin-top: 2.25rem; }
+  .device:not(.is-3d) h3 { font-size: 1.5rem; letter-spacing: -.02em; }
+  .device:not(.is-3d) h3 + p { margin-top: .6rem; }
+  .still { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 2rem; align-items: center; }
+  .still :global(img) { width: 100%; height: auto; }
+  .still :global(picture:first-child) { grid-column: 1 / -1; }
+  .still :global(picture:nth-child(2) img) { scale: 1.3; }
+
+  .is-3d { height: 270svh; }
+  .is-3d .still { display: none; }
+  .is-3d .pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+  .is-3d canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; opacity: 0; transition: opacity .6s; }
+  .is-3d canvas:active { cursor: grabbing; }
+  .is-ready canvas { opacity: 1; }
+  /* The poster is the first frame of the scene, drawn at the size the scene will draw it. */
+  .is-3d .poster { --size: min(100svh, 65.33vw); display: block; position: absolute; left: 70%; top: 50%; width: var(--size); height: var(--size); translate: -50% -50%; transition: opacity .6s; }
+  .poster :global(img) { width: 100%; height: 100%; }
+  .is-ready .poster { opacity: 0; }
+  .is-3d .steps, .is-3d .tags { position: absolute; inset: 0; pointer-events: none; }
+  .is-3d .tags { display: block; }
+  .tags span { position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap; font-weight: 600; }
+  .tags span::before { content: ''; position: absolute; left: 50%; bottom: calc(100% + .3rem); height: var(--lead, 2rem); border-left: 1.5px solid var(--green-mid); }
+  .is-3d .only-3d { display: block; font-size: .9375rem; }
+  .is-3d .step { position: absolute; left: var(--gutter); top: 50%; width: min(38%, 35rem); translate: 0 -50%; }
+  .is-3d .step + .step { opacity: 0; }
+  .is-3d .step:nth-child(2) { top: calc(var(--bar) + clamp(1.5rem, 5svh, 3.5rem)); translate: none; width: calc(100% - var(--gutter) * 2); display: grid; grid-template-columns: 1fr 1fr; gap: 0 4rem; align-items: start; }
+  .is-3d .step:nth-child(2) p { margin-top: .4rem; }
+  .is-3d .controls { display: flex; align-items: center; gap: .5rem; position: absolute; left: var(--gutter); bottom: 1.75rem; }
+  .controls button { background: var(--ink); width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border: 1.5px solid var(--green-mid); cursor: pointer; transition: background-color .2s; }
+  .controls button:hover { background: var(--green); }
+  .controls a { margin-left: 1rem; padding: .6rem 0; font-weight: 600; }
+
+  @media (max-width: 60rem) {
+    .device:not(.is-3d) .pin { grid-template-columns: 1fr; }
+    .is-3d .controls { bottom: 4.25rem; }
+  }
+  @media (max-aspect-ratio: 9/10) {
+    .is-3d .poster { --size: min(var(--room, 60svh) * 1.256, 119.5vw); left: 50%; top: calc(var(--room, 60svh) / 2); }
+    .is-3d .step, .is-3d .step:nth-child(2) { display: block; top: auto; bottom: 7.75rem; translate: none; width: auto; right: var(--gutter); }
+    .is-3d .step p, .is-3d .step:nth-child(2) p { margin-top: .75rem; }
+    .tags span { font-size: .9375rem; }
+    .tags span::before { left: auto; right: calc(100% + .4rem); bottom: 50%; height: 0; width: 1.75rem; border-left: 0; border-top: 1.5px solid var(--green-mid); }
+    .controls button { width: 2.5rem; height: 2.5rem; }
+  }
+  @media (max-aspect-ratio: 9/10) and (max-height: 42rem) { .is-3d .only-3d { display: none; } }
+  @media print {
+    .is-3d, .is-3d .pin { height: auto; position: static; }
+    .device .still, .device .controls, .device .tags, .device canvas, .device .poster, .device .only-3d { display: none !important; }
+    .device .pin, .device .steps, .device .step, .device .step:nth-child(2) { display: block !important; position: static !important; width: auto !important; translate: none !important; transform: none !important; opacity: 1 !important; padding: 0 !important; }
+    .device h2 { font-size: 1.5rem; }
+    .device h3 { font-size: 1.125rem; margin-top: 1rem; }
+    .device .step p { margin-top: .4rem; }
+  }
+</style>

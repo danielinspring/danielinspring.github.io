@@ -1,0 +1,312 @@
+---
+import { jobs, works } from '../data/profile';
+import { behind, SLANT } from '../lib/block';
+import { dot } from '../lib/timeline';
+import Handset from './Handset.astro';
+import Solid from './Solid.astro';
+
+/* The small blocks of every drawing count real things one to one, in the same oblique view as the career stairs. */
+const { calls, farm, chat, sdk, cloud } = works;
+
+const callDeep = 5;
+const callWide = calls.count / callDeep;
+const callBlocks = Array.from({ length: calls.count }, (_, n) => {
+  const row = callDeep - 1 - Math.floor(n / callWide);
+  const col = n % callWide;
+  return { ...behind(34 + col * 58, 270, 14 + row * 30), order: row * callWide + col };
+});
+
+/* Phones get the same 100 blocks, ten across. */
+const phoneBlocks = Array.from({ length: calls.count }, (_, n) => {
+  const row = 9 - Math.floor(n / 10);
+  const col = n % 10;
+  return { ...behind(12 + col * 23.8, 266, 8 + row * 13.4), order: row * 10 + col };
+});
+
+/* One row of camera blocks is drawn once and placed as often as needed. Its colours are set on the paths,
+   because page styles do not reach into a reused drawing. */
+const cameraRow = (cols: number, px: number, w: number, h: number, d: number) => {
+  const k = d * SLANT;
+  const each = (path: (x: number) => string) => Array.from({ length: cols }, (_, c) => path(+(c * px).toFixed(1))).join('');
+  const n = (v: number) => +v.toFixed(1);
+  return {
+    front: each((x) => `M${x} 0h${n(w)}v${-h}h${n(-w)}z`),
+    lid: each((x) => `M${x} ${-h}h${n(w)}l${n(k)} ${-d}h${n(-w)}z`),
+    side: each((x) => `M${n(x + w)} 0l${n(k)} ${-d}v${-h}l${n(-k)} ${d}z`),
+  };
+};
+const wide = { cols: 40, rows: 25, step: 14 };
+const wideRow = cameraRow(wide.cols, 26.6, 19.4, 6.5, 8.4);
+const wideRows = Array.from({ length: wide.rows }, (_, n) => wide.rows - 1 - n);
+
+/* Phones get four fields of 250, so that each block stays large enough to see. */
+const small = { cols: 25, rows: 10, step: 11, fields: 4, pitch: 127 };
+const smallRow = cameraRow(small.cols, 11.8, 8.6, 5.5, 6.6);
+const smallRows = Array.from({ length: small.fields * small.rows }, (_, n) => ({ field: Math.floor(n / small.rows), row: small.rows - 1 - (n % small.rows) }));
+if (wide.cols * wide.rows !== farm.count || small.cols * small.rows * small.fields !== farm.count) throw new Error('카메라 블록 수가 기록과 다릅니다.');
+
+const post = (id: string) => {
+  const job = jobs.find((j) => j.id === id)!;
+  return `${job.company}, ${job.role}, ${dot(job.start)} – ${job.end ? dot(job.end) : '현재'}`;
+};
+
+/* A real ciphertext, made at build time, so the example is true before any script runs. */
+const sample = '저녁 7시에 집 앞에서 만나';
+const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+const iv = crypto.getRandomValues(new Uint8Array(12));
+const sealed = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(sample)));
+const cipher = Buffer.concat([iv, sealed]).toString('base64');
+---
+
+<section class="work" id="work" aria-labelledby="work-title">
+  <div class="head">
+    <h2 id="work-title">대표 작업</h2>
+    <p>그림 속 작은 블록의 개수는 실제 기록과 같습니다. 회사에서 만든 것은 제품명 대신 역할과 기술로 소개합니다.</p>
+  </div>
+
+  <article class="calls" id="calls">
+    <div class="text">
+      <div>
+        <h3>{calls.title}</h3>
+        <p class="at"><a href={`#${calls.job}`}>{post(calls.job)}</a></p>
+      </div>
+      <div>
+        <p>{calls.body}</p>
+        <p class="tech">{calls.tech}</p>
+      </div>
+    </div>
+    <figure class="draw">
+      <svg class="wide" viewBox="0 -38 1328 368" role="img" aria-label="전화기 세 대 앞에 그룹 통화 100번을 뜻하는 작은 블록 100개가 모두 서 있는 그림">
+        <Solid x={2} y={328} w={1196} h={58} d={176} class="base" />
+        {[60, 552, 1044].map((x) => <Handset {...behind(x, 270, 151)} w={92} />)}
+        {callBlocks.map((c) => <Solid x={c.x} y={c.y} w={31} h={28} d={13} class="unit" style={`--o:${c.order}`} />)}
+      </svg>
+      <svg class="narrow" viewBox="0 44 360 256" role="img" aria-label="전화기 세 대 앞에 그룹 통화 100번을 뜻하는 작은 블록 100개가 모두 서 있는 그림">
+        <Solid x={1} y={298} w={246} h={32} d={148} class="base" />
+        {[12, 98, 184].map((x) => <Handset {...behind(x, 266, 135)} w={50} />)}
+        {phoneBlocks.map((c) => <Solid x={c.x} y={c.y} w={13} h={12} d={6} class="unit" style={`--o:${c.order}`} />)}
+      </svg>
+      <figcaption>{calls.legend} {calls.check}</figcaption>
+    </figure>
+  </article>
+
+  <article class="farm on-dark" id="farm">
+    <figure class="draw">
+      <svg class="wide" viewBox="0 0 1328 354" role="img" aria-label="카메라 영상 1,000개를 뜻하는 블록 1,000개가 들판처럼 늘어선 그림">
+        <defs><g id="cameras"><path style="fill:var(--step-foot)" d={wideRow.side} /><path style="fill:var(--green-mid)" d={wideRow.lid} /><path style="fill:var(--block)" d={wideRow.front} /></g></defs>
+        {wideRows.map((r) => <use href="#cameras" class="row" x={+(r * wide.step * SLANT).toFixed(1)} y={352 - r * wide.step} style={`--o:${r}`} />)}
+      </svg>
+      <svg class="narrow" viewBox="8 0 372 494" role="img" aria-label="카메라 영상 1,000개를 뜻하는 블록 1,000개가 250개씩 네 밭에 늘어선 그림">
+        <defs><g id="cameras-small"><path style="fill:var(--step-foot)" d={smallRow.side} /><path style="fill:var(--green-mid)" d={smallRow.lid} /><path style="fill:var(--block)" d={smallRow.front} /></g></defs>
+        {smallRows.map(({ field, row }) => <use href="#cameras-small" class="row" x={+(8 + row * small.step * SLANT).toFixed(1)} y={112 + field * small.pitch - row * small.step} style={`--o:${field * 7 + row}`} />)}
+      </svg>
+    </figure>
+    <div class="text">
+      <div>
+        <h3>{farm.title}</h3>
+        <p class="at"><a href={`#${farm.job}`}>{post(farm.job)}</a></p>
+      </div>
+      <div>
+        <p>{farm.body}</p>
+        <p class="check">{farm.legend} {farm.check}</p>
+        <p class="tech">{farm.tech}</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="chat on-dark">
+    <div class="text">
+      <div>
+        <h3>{chat.title}</h3>
+        <p class="at"><a href={`#${chat.job}`}>{post(chat.job)}</a></p>
+      </div>
+      <div>
+        <p>{chat.body}</p>
+        <p class="tech">{chat.tech}</p>
+      </div>
+    </div>
+    <div class="demo">
+      <div class="post me">
+        <label for="say">보내는 사람</label>
+        <input id="say" type="text" value={sample} maxlength="32" autocomplete="off" spellcheck="false" aria-describedby="demo-note" />
+        <p class="try">문장을 바꿔 보세요.</p>
+      </div>
+      <div class="post server">
+        <p class="who">서버에 저장되는 내용</p>
+        <p class="cipher" id="cipher">{cipher}</p>
+      </div>
+      <div class="post you">
+        <p class="who">받는 사람</p>
+        <p class="plain" id="plain">{sample}</p>
+      </div>
+    </div>
+    <div class="under">
+      <p id="demo-note">입력한 문장을 이 브라우저 안에서 AES-256-GCM으로 바로 암호화합니다. 어디에도 전송하지 않으며, 제품 코드가 아니라 원리를 보여 주는 예시입니다.</p>
+      <p class="check">{chat.check}</p>
+    </div>
+  </article>
+
+  <div class="pair">
+    <article>
+      <svg class="draw" viewBox="0 0 620 400" role="img" aria-label="공통 코드 블록 위에 안드로이드와 아이폰 블록이 서 있고, 안드로이드 블록 위에 통과한 시험 14개가 올라간 그림">
+        <Solid x={2} y={398} w={510} h={76} d={132} class="base"><text x={26} y={368}>공통 코드</text></Solid>
+        <Solid {...behind(312, 322, 28)} w={170} h={92} d={72} class="mid"><text x={352} y={246}>아이폰</text></Solid>
+        <Solid {...behind(28, 322, 28)} w={230} h={132} d={76} class="mid"><text x={68} y={206}>안드로이드</text></Solid>
+        {Array.from({ length: sdk.count }, (_, n) => {
+          const row = 1 - Math.floor(n / 7);
+          return <Solid {...behind(38 + (n % 7) * 31, 190, 38 + row * 33)} w={17} h={20} d={12} class="unit" style={`--o:${(row * 7 + (n % 7)) * 5}`} />;
+        })}
+      </svg>
+      <h3>{sdk.title}</h3>
+      <p class="at"><a href={`#${sdk.job}`}>{post(sdk.job)}</a></p>
+      <p>{sdk.body}</p>
+      <p class="check">{sdk.legend} {sdk.check}</p>
+      <p class="tech">{sdk.tech}</p>
+    </article>
+    <article id="cloud">
+      <svg class="draw" viewBox="0 0 620 400" role="img" aria-label="공통 모듈 하나 위에 개발, 한국 운영, 미국 운영 환경이 서 있고, 그 앞에 종료한 이전 환경 5개의 자리가 점선으로 남아 있는 그림">
+        <Solid {...behind(2, 398, 62)} w={474} h={62} d={104} class="base"><text x={74} y={312}>공통 모듈</text></Solid>
+        <Solid {...behind(362, 274, 84)} w={104} h={128} d={50} class="mid"><text x={440} y={96}>미국</text></Solid>
+        <Solid {...behind(204, 274, 84)} w={104} h={128} d={50} class="mid"><text x={282} y={96}>한국</text></Solid>
+        <Solid {...behind(46, 274, 84)} w={104} h={56} d={50} class="mid"><text x={124} y={166}>개발</text></Solid>
+        {Array.from({ length: cloud.count }, (_, n) => <Solid x={2 + n * 100} y={398} w={66} h={0} d={40} class="gone" />)}
+        {Array.from({ length: cloud.count }, (_, n) => <Solid x={2 + n * 100} y={398} w={66} h={44} d={40} class="old" style={`--o:${n}`} />)}
+      </svg>
+      <h3>{cloud.title}</h3>
+      <p class="at"><a href={`#${cloud.job}`}>{post(cloud.job)}</a></p>
+      <p>{cloud.body}</p>
+      <p class="check">{cloud.legend} {cloud.check}</p>
+      <p class="tech">{cloud.tech}</p>
+    </article>
+  </div>
+</section>
+
+<script>
+  /* Drawings are complete in the page. Those still below the fold build up once when they arrive. */
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const seen = new IntersectionObserver((list) => list.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.replace('wait', 'play');
+      // Once built, a drawing stays built: resizing must not play it again.
+      Promise.allSettled(e.target.getAnimations({ subtree: true }).map((a) => a.finished)).then(() => e.target.classList.remove('play'));
+      seen.unobserve(e.target);
+    }), { threshold: 0.35 });
+    document.querySelectorAll('.work .draw').forEach((d) => {
+      if (d.getBoundingClientRect().top < innerHeight) return;
+      d.classList.add('wait');
+      seen.observe(d);
+    });
+  }
+
+  const say = document.querySelector<HTMLInputElement>('#say')!;
+  const cipher = document.querySelector<HTMLElement>('#cipher')!;
+  const plain = document.querySelector<HTMLElement>('#plain')!;
+  let key: CryptoKey | undefined;
+  let turn = 0;
+  const seal = async () => {
+    const mine = ++turn;
+    key ??= await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const sealed = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(say.value)));
+    const opened = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, sealed));
+    if (mine !== turn) return;
+    cipher.textContent = btoa(String.fromCharCode(...iv, ...sealed));
+    plain.textContent = opened;
+  };
+  if (crypto.subtle) say.addEventListener('input', seal);
+  else say.readOnly = true;
+</script>
+
+<style is:global>
+  .work article { scroll-margin-top: var(--bar); }
+  .work .solid .top { fill: var(--green-soft); }
+  .work .solid .front { fill: var(--block); }
+  .work .solid .side { fill: var(--shade); }
+  .work .solid text { fill: var(--white); font: 700 23px 'Wanted Sans', sans-serif; }
+  .work .base .front { fill: var(--green); }
+  .work .mid .top { fill: var(--green-mid); }
+  .work .unit .top { fill: var(--white); }
+  .work .pair .unit .front { fill: var(--green); }
+  .work .handset .front { fill: var(--green); }
+  .work .handset .top { fill: var(--green-mid); }
+  .work .handset .screen { fill: var(--ink); }
+  .work .handset .voice { fill: var(--green-soft); }
+  .work .old { display: none; }
+  .work .gone polygon { fill: none; }
+  .work .gone .top { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .work .wait .unit, .work .wait .row { opacity: 0; }
+  .work .wait .old { display: inline; }
+  .work .play .unit { animation: drop .5s var(--out) calc(var(--o) * 13ms) backwards; }
+  .work .play .row { animation: spread .7s var(--out) calc(var(--o) * 34ms) backwards; }
+  .work .play .old { display: inline; animation: retire .9s cubic-bezier(.7, 0, .84, 0) calc(.25s + var(--o) * 180ms) forwards; }
+  @keyframes drop { from { opacity: 0; transform: translateY(-26px); } }
+  @keyframes spread { from { opacity: 0; transform: translate(-36px, 0); } }
+  @keyframes retire { to { transform: translateY(46px); opacity: 0; } }
+</style>
+<style>
+  .head { padding: clamp(4rem, 7vw, 6.5rem) var(--gutter) clamp(2rem, 4vw, 3.25rem); display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 4rem; align-items: end; }
+  .head p { max-width: 34rem; }
+  h3 { font-size: clamp(1.875rem, 3.5vw, 3.125rem); font-weight: 800; letter-spacing: -.035em; }
+  svg { width: 100%; overflow: visible; }
+  .narrow { display: none; }
+  .text { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 4rem; }
+  .text p { max-width: 38rem; }
+  .text .tech, .text .check { margin-top: .8rem; }
+  .check, figcaption { font-weight: 650; }
+  .at { margin-top: .6rem; font-variant-numeric: tabular-nums; }
+  .at a { text-decoration-color: var(--green-mid); }
+  .at a:hover { text-decoration-color: currentColor; }
+
+  .calls { background: var(--pale); padding: clamp(3rem, 5vw, 5rem) var(--gutter); }
+  .calls figure { margin-top: clamp(1.5rem, 2.5vw, 2.25rem); }
+  figcaption { margin-top: 1.75rem; }
+
+  .farm { background: var(--ink); color: var(--white); padding: clamp(3.5rem, 6vw, 5.5rem) var(--gutter); }
+  .farm .text { margin-top: clamp(2.5rem, 5vw, 4rem); }
+
+  .chat { background: var(--green); color: var(--white); padding: clamp(3.5rem, 6vw, 5.5rem) var(--gutter); }
+  .chat h3 { max-width: 9em; }
+  .demo { --d: 2rem; display: grid; grid-template-columns: 1fr 1.3fr 1fr; align-items: end; margin: calc(var(--d) + clamp(2.5rem, 5vw, 4rem)) calc(var(--d) * .75) 0 0; }
+  .post { position: relative; background: var(--block); padding: 1.5rem 1.6rem; min-height: 13rem; }
+  .post::before { content: ''; position: absolute; left: 0; right: 0; bottom: calc(100% - .5px); height: var(--d); background: var(--green-mid); transform-origin: 0 100%; transform: matrix(1, 0, -.75, 1, 0, 0); }
+  .post::after { content: ''; position: absolute; left: 100%; top: 0; bottom: 0; width: var(--d); background: var(--shade); transform-origin: 0 0; transform: matrix(.75, -1, 0, 1, 0, 0); }
+  .me { z-index: 3; }
+  .me::before { background: var(--white); }
+  .server { z-index: 2; background: var(--ink); min-height: 19rem; padding-left: calc(var(--d) + 1.4rem); }
+  .you { padding-left: calc(var(--d) + 1.4rem); }
+  .post label, .who { display: block; font-weight: 700; }
+  .server .who { color: var(--green-soft); }
+  .post input, .plain, .cipher { font-size: clamp(1.25rem, 1.75vw, 1.625rem); font-weight: 700; line-height: 1.45; margin-top: .7rem; }
+  .post input { width: 100%; background: transparent; border: 0; border-bottom: 2px solid var(--white); border-radius: 0; padding: 0 0 .45rem; color: var(--white); caret-color: var(--yellow); }
+  .try { margin-top: .7rem; font-size: .9375rem; }
+  .cipher { font-weight: 500; word-break: break-all; color: var(--green-soft); }
+  .plain { overflow-wrap: anywhere; }
+  .under { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 4rem; margin-top: 2rem; }
+  .under p { max-width: 38rem; }
+  .under p:first-child { color: var(--green-soft); }
+
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; padding: clamp(4rem, 7vw, 6.5rem) var(--gutter); }
+  .pair h3 { font-size: clamp(1.625rem, 2.5vw, 2.25rem); letter-spacing: -.03em; margin-top: 2.25rem; line-height: 1.25; }
+  .pair p { margin-top: .85rem; max-width: 36rem; }
+
+  @media (max-width: 60rem) {
+    .head, .text, .under, .pair { grid-template-columns: 1fr; }
+    .demo { grid-template-columns: 1fr; --d: 1.25rem; }
+    .post, .server { min-height: 0; padding: 1.25rem 1.25rem 1.4rem; }
+    .post + .post { margin-top: var(--d); }
+    .me { z-index: 1; } .you { z-index: 3; }
+    .pair { gap: 4.5rem; }
+  }
+  @media (max-width: 40rem) {
+    .wide { display: none; }
+    .narrow { display: block; }
+    .farm .narrow { max-width: 30rem; margin-inline: auto; }
+  }
+  /* On paper the work is its text. */
+  @media print {
+    .demo, .draw, .under, .work svg { display: none; }
+    .head, .calls, .farm, .chat, .pair { background: none; padding: 1rem 0; }
+    .farm .text, .pair h3 { margin-top: 0; }
+    .work article { break-inside: avoid; }
+  }
+</style>

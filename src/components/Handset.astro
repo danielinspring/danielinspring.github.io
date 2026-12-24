@@ -1,0 +1,19 @@
+---
+import { faces } from '../lib/block';
+/* A calling device, in the same solid blocks as everything else. `x`, `y` is the front bottom left corner. */
+interface Props { x: number; y: number; w: number }
+const { x, y, w } = Astro.props;
+const h = w * 1.42;
+const f = faces({ x, y, w, h, d: w * 0.24 });
+const m = w * 0.12;
+const screen = { x: x + m, y: y - h + m, width: w - m * 2, height: h * 0.6 };
+/* A voice, as five bars. */
+const bars = [0.3, 0.7, 1, 0.55, 0.25];
+const unit = screen.width / 11;
+---
+<g class="solid handset">
+  <polygon class="side" points={f.side} /><polygon class="top" points={f.top} /><polygon class="front" points={f.front} />
+  <rect class="screen" {...screen} />
+  {bars.map((b, i) => <rect class="voice" x={screen.x + unit * (1 + i * 2)} width={unit} height={screen.height * 0.6 * b} y={screen.y + (screen.height * (1 - 0.6 * b)) / 2} />)}
+  <rect class="voice" x={x + w * 0.36} width={w * 0.28} height={h * 0.05} y={y - h * 0.17} />
+</g>

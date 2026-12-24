@@ -1,0 +1,136 @@
+---
+import Base from '../layouts/Base.astro';
+import Career from '../components/Career.astro';
+import CareerStairs from '../components/CareerStairs.astro';
+import DeviceScene from '../components/DeviceScene.astro';
+import Now from '../components/Now.astro';
+import SiteBar from '../components/SiteBar.astro';
+import Skills from '../components/Skills.astro';
+import Terminal from '../components/Terminal.astro';
+import Works from '../components/Works.astro';
+import { personal, profile, proofs } from '../data/profile';
+---
+
+<Base
+  title="황다니엘 | 소프트웨어 엔지니어"
+  description="서버와 클라우드부터 모바일 SDK와 기기 펌웨어까지 개발하는 소프트웨어 엔지니어 황다니엘의 경력과 작업입니다."
+>
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <SiteBar />
+
+  <div class="opening on-dark" id="top">
+    <header>
+      <a class="brand" href="/">{profile.nameEn}</a>
+      <nav aria-label="주 메뉴">
+        <a href="#career">경력</a>
+        <a href="#work">작업</a>
+        <a href="#device">기기</a>
+        <a href="#skills">기술</a>
+        <a href="#contact">연락처</a>
+      </nav>
+    </header>
+    <section class="intro" aria-labelledby="name">
+      <h1 id="name">{profile.name}</h1>
+      <p class="lead">서버부터 <a href="#device">손에 쥐는 기기</a>까지 만드는 소프트웨어 엔지니어입니다.</p>
+      <ul class="proofs">
+        {proofs.map((p) => <li><a href={p.to}>{p.text}</a></li>)}
+      </ul>
+    </section>
+    <div class="chart-wrap"><CareerStairs /></div>
+  </div>
+
+  <main id="main">
+    <Career />
+    <Works />
+    <DeviceScene />
+
+    <section class="personal" id="personal" aria-labelledby="personal-title">
+      <div class="head">
+        <h2 id="personal-title">그 밖의 개인 작업</h2>
+        <p>공개한 코드와 활동 기록은 <a href={profile.github}>GitHub</a>에서 보실 수 있습니다.</p>
+      </div>
+      <ul>
+        {personal.map((p) => (
+          <li>
+            <h3>{p.title}</h3>
+            <div>
+              <p>{p.body}</p>
+              <p class="tech">{p.tech}</p>
+            </div>
+            <p class="state">{p.state}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <Skills />
+
+    <Now />
+    <Terminal />
+  </main>
+
+  <footer class="on-dark">
+    <p>{profile.name}, {profile.role}</p>
+    <p>
+      <a href="/specmaster/privacy.html">스펙마스터 앱 개인정보처리방침</a>
+    </p>
+  </footer>
+</Base>
+
+<style>
+  .skip { position: absolute; left: 1rem; top: -4rem; background: var(--yellow); color: var(--ink); padding: .6rem 1rem; z-index: 20; }
+  .skip:focus { top: 1rem; }
+
+  /* Opening: the stairs climb to the right, the profile sits in the space they leave */
+  .opening { position: relative; background: var(--green); color: var(--white); min-height: max(100svh, 40rem); padding: 0 var(--gutter); display: flex; flex-direction: column; overflow: clip; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; height: 5rem; position: relative; z-index: 2; }
+  header a { text-decoration: none; padding: .6rem 0; }
+  .brand { font-weight: 700; }
+  header nav { display: flex; gap: clamp(1rem, 2.4vw, 2.25rem); }
+  header nav a { font-weight: 550; }
+  header nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  .intro { position: relative; z-index: 1; width: min(46%, 44rem); padding-top: clamp(.5rem, 3.5svh, 4rem); }
+  h1 { font-size: clamp(4rem, 8.4vw, 6rem); font-weight: 850; letter-spacing: -.04em; line-height: 1; margin-left: -.04em; }
+  .lead { font-size: clamp(1.375rem, 2vw, 2.375rem); font-weight: 650; line-height: 1.4; margin-top: 1.4rem; letter-spacing: -.015em; max-width: 16.5em; }
+  .lead a { text-decoration-thickness: 2px; text-decoration-color: var(--green-mid); }
+  .lead a:hover { text-decoration-color: currentColor; }
+  .proofs { list-style: none; padding: 0; margin-top: 1.1rem; }
+  .proofs a { display: inline-block; padding: .35rem 0; font-weight: 600; font-size: clamp(1.0625rem, 1.25vw, 1.4375rem); line-height: 1.5; text-wrap: balance; text-decoration-color: var(--green-mid); }
+  .proofs a:hover { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+  .chart-wrap { position: absolute; left: var(--gutter); right: calc(var(--gutter) + 1.25rem); bottom: 0; }
+
+  .personal { padding: clamp(4rem, 8vw, 7rem) var(--gutter) 0; }
+  .personal .head { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 4rem; align-items: end; }
+  .personal ul { list-style: none; padding: 0; margin-top: clamp(2rem, 4vw, 3rem); border-top: 2px solid var(--ink); }
+  .personal li { display: grid; grid-template-columns: 5fr 5fr 2fr; gap: .5rem 2.5rem; padding: 1.5rem 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  .personal h3 { font-size: clamp(1.375rem, 2vw, 1.875rem); font-weight: 750; letter-spacing: -.025em; }
+  .personal .tech { margin-top: .3rem; }
+  .state { font-weight: 650; text-align: right; }
+
+  footer { background: var(--ink); color: var(--white); padding: 2.25rem var(--gutter); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .5rem 2rem; font-size: .9375rem; }
+  footer a { display: inline-block; padding: .35rem 0; }
+
+  @media (max-width: 60rem) {
+    .opening { min-height: 0; padding-bottom: 0; }
+    header { height: 4rem; }
+    .intro { width: auto; padding-top: .5rem; }
+    h1 { font-size: clamp(3.75rem, 17vw, 6rem); }
+    .lead { max-width: 24rem; margin-top: 1rem; }
+    .proofs { margin-top: .75rem; }
+    .proofs a { padding: .55rem 0; }
+    .chart-wrap { position: static; margin-top: .5rem; }
+    .personal .head { grid-template-columns: 1fr; }
+    .personal li { grid-template-columns: 1fr; }
+    .state { text-align: left; font-size: .9375rem; }
+  }
+  @media (max-width: 34rem) {
+    .brand { display: none; }
+    header nav { width: 100%; justify-content: space-between; }
+  }
+  @media print {
+    .opening { min-height: 0; padding: 0; }
+    .chart-wrap, header nav { display: none; }
+    .personal, footer { padding: 1.5rem 0; }
+    .personal li { break-inside: avoid; }
+  }
+</style>

@@ -1,0 +1,7 @@
+---
+import { faces, type Box } from '../lib/block';
+interface Props extends Box { class?: string; style?: string }
+const { class: cls, style, ...box } = Astro.props;
+const f = faces(box);
+---
+<g class:list={['solid', cls]} style={style}><polygon class="side" points={f.side} /><polygon class="top" points={f.top} /><polygon class="front" points={f.front} /><slot /></g>

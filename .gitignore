@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+
+# working notes, not part of the public site
+.impeccable/
+PRODUCT.md
+DESIGN.md
+src/assets/fonts/
