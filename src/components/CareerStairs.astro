@@ -80,8 +80,10 @@ const { docked = false } = Astro.props;
     translate: calc((var(--k) - var(--rest)) * var(--depth) * var(--i)) 0;
     z-index: calc(20 - var(--i));
   }
-  .part, .base { --top: var(--green-mid); }
-  .base { --i: 0; --depth: var(--near); --front: var(--step); height: var(--low); z-index: 21; }
+  .part { --top: var(--green-mid); }
+  .base { --i: 0; --depth: var(--near); --top: var(--white); --front: var(--green-soft); height: var(--low); z-index: 21; }
+  .base .face { background: var(--front); color: var(--ink); }
+  .base .side { background: var(--green-mid); }
   .base i { font-style: normal; }
   .base .label { top: 0; height: var(--low); display: flex; align-items: center; gap: .5rem; }
   .now { --top: var(--yellow); }
@@ -107,7 +109,9 @@ const { docked = false } = Astro.props;
   .docked li.now:not(.active) { --top: color-mix(in oklab, var(--yellow) 55%, var(--green)); }
   .docked li.active .rise { translate: 0 -.75rem; }
   .docked li.active { --front: var(--step-lit); }
-  .docked .base.active { --top: var(--white); }
+  .docked .base:not(.active) { --top: var(--green-soft); --front: var(--green-mid); }
+  .docked .base:not(.active) .side { background: var(--step-dim); }
+  .docked .base.active { --front: var(--green-soft); --top: var(--white); }
   .docked .label { display: none; }
   .docked a:hover .tread { background: var(--green-soft); }
   .docked .years b { font-size: .8125rem; padding-left: .3rem; }
@@ -131,7 +135,7 @@ const { docked = false } = Astro.props;
     .full .now .tread::after { width: 100%; }
     .full .base { width: calc(var(--w) * 100%); right: auto; }
     .full .base .tread::after { width: 100%; }
-    .full .face { background: linear-gradient(var(--front), var(--step-foot) 5rem); }
+    .full li:not(.base) .face { background: linear-gradient(var(--front), var(--step-foot) 5rem); }
     .full .label { top: 0; height: var(--lift); display: flex; align-items: center; gap: .5rem; font-size: 1rem; }
     .full .label small { font-size: .8125rem; }
     .full .late .label { left: auto; right: calc(100% + .6rem); display: grid; align-content: center; gap: 0; text-align: right; line-height: 1.15; }
